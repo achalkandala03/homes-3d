@@ -35,6 +35,11 @@
   .lbl{font-size:10.5px;line-height:1.2;text-align:center;background:rgba(255,255,255,.82);padding:2px 5px;border-radius:4px;white-space:nowrap}
   .lbl b{font-size:11.5px}
   .lbl.pub{background:var(--ink);color:#fff}
+  .dim{font:600 12px/1.2 inherit;font-family:inherit;background:#b3261e;color:#fff;padding:2px 6px;border-radius:4px;white-space:nowrap}
+  .dim.wall{background:#fff;color:#22282d;border:1px solid #b9b3a8;font-weight:500;font-size:11px;padding:1px 4px}
+  #measureBar{display:none} .measuring #measureBar{display:flex} .measuring canvas{cursor:crosshair}
+  .measuring #zoomBtn,.measuring #hereBtn{display:none} .nav #measureBtn,.nav #measureBar{display:none!important}
+  #card small{display:block;color:var(--soft);line-height:1.35;margin-top:7px}
   #walkBtn,#tourBtn{font-weight:600;border-color:var(--ink)}
   #veil{position:fixed;inset:0;background:#0d0f12;opacity:0;pointer-events:none;z-index:5;transition:opacity .22s}
   #ghost{position:fixed;inset:0;width:100%;height:100%;opacity:0;pointer-events:none;z-index:2}
@@ -62,7 +67,8 @@
     <button data-f="1">1</button><button data-f="2">2</button><button data-f="3">3</button><button data-f="4">4</button><button data-f="5">5</button>
   </div>
   <div class="btns" id="styleBtns"><button data-s="0" class="on">Modern</button><button data-s="1">Midnight</button><button data-s="2">Resort</button></div>
-  <div class="btns"><button id="walkBtn">Walk</button><button id="tourBtn">Tour (45 s)</button></div>
+  <div class="btns"><button id="walkBtn">Walk</button><button id="tourBtn">Tour (45 s)</button><button id="measureBtn">Measure</button></div>
+  <div class="btns" id="measureBar"><button data-q="item" class="on">Click an item</button><button data-q="points">Two points</button><button id="wallsBtn">All walls</button></div>
   <div class="btns">
     <button data-m="day" class="on">Day</button><button data-m="evening">Evening</button>
     <button id="roofBtn">Roof</button><button id="lblBtn" class="on">Labels</button>
@@ -1200,7 +1206,7 @@ function show() {
   for (const l of labels) l.visible = labelsOn && !!cur && !shell && l.parent===floors[cur];
   $$('#floorBtns button').forEach(b => b.classList.toggle('on', +b.dataset.f===cur));
   $('#roofBtn').classList.toggle('on', roofOn && !cur); $('#lblBtn').classList.toggle('on', labelsOn);
-  lampsFor(); legend(); pick(null); renderer.shadowMap.needsUpdate = true; dirty = true;
+  lampsFor(); legend(); pick(null); measureReset(); renderer.shadowMap.needsUpdate = true; dirty = true;
 }
 /* Floors show real finishes, or the color code by room type */
 const FINISH = { f_tq:0xa38465, f_tk:0xa38465, f_hq:0x8f7156, f_hk:0x8f7156, f_hs:0x8f7156, f_pub:0xd6cbbb, f_hall:0x8b8177, f_staff:0xb9bcbd, f_bath:0xeceae6 };
@@ -1242,16 +1248,113 @@ function pick(r) {
   const T = TYPES[r.type]; card.querySelector('h2').textContent = r.name;
   card.querySelector('p').innerHTML = T ? `${T.n}${r.acc?', accessible layout':''}<br>${r.wide ? 'Wider than the standard room of this type' : `${T.size}, about ${T.sf} sq ft`}<br>${T.d}` : `Floor ${r.f}${r.size ? '<br>'+r.size : ''}`;
 }
-$('#card button[aria-label]').onclick = () => pick(null);
+$('#card button[aria-label]').onclick = () => { pick(null); measureReset(); };
 $('#zoomBtn').onclick = () => {
   const r=picked, [a,b,c,e]=r.rects[0], x=(a+c)/2, z=(b+e)/2, s=Math.max(c-a,e-b); if (!r) return;
   if (cur!==r.f) { cur=r.f; show(); }
   fly({ p:[x+(c-a>e-b?0:s*.12), s*1.25+4, z+s*.75+3], t:[x,0,z] });
 };
 let down=null; const ray=new THREE.Raycaster();
+
+/* =====================================================================
+   MEASURE. Click an item for its size, or two points for the distance.
+   "All walls" writes the length on every wall of the open floor.
+   Room sizes run wall centre to wall centre, like the plan's grid.
+   ===================================================================== */
+let measuring=false, asking='item', wallsOn=false, pointA=null;
+const dims = new THREE.Group(), wallDims = new THREE.Group(); scene.add(dims, wallDims);
+const dimMat = new THREE.LineBasicMaterial({ color:0xb3261e, depthTest:false, transparent:true });
+const dotMat = new THREE.PointsMaterial({ color:0xb3261e, size:9, sizeAttenuation:false, depthTest:false, transparent:true });
+const feet = v => { const n=Math.round(Math.abs(v)*12); return `${Math.floor(n/12)}'-${n%12}"`; };
+function tag(group, text, p, cls='') { const el=document.createElement('div'); el.className='dim '+cls; el.textContent=text; const o=new CSS2DObject(el); o.position.copy(p); group.add(o); return o; }
+function wipe(group) { for (const o of [...group.children]) { o.geometry?.dispose(); o.element?.remove(); group.remove(o); } dirty=true; }
+function dimLine(a, b, text=feet(a.distanceTo(b))) {
+  const g=new THREE.BufferGeometry().setFromPoints([a,b]), l=new THREE.Line(g,dimMat), d=new THREE.Points(g.clone(),dotMat); l.renderOrder=d.renderOrder=99; dims.add(l,d);
+  tag(dims, text, a.clone().lerp(b,.5));
+}
+const inRoom = (p,[a,b,c,e]) => p.x>=a && p.x<=c && p.z>=b && p.z<=e;
+const base = f => floors[f].position.y + LEVEL[f];           // where floor f stands in the current view
+function told(title, rows, note) { const c=$('#card'); c.querySelector('h2').textContent=title; c.querySelector('p').innerHTML=rows.join('<br>')+`<small>${note}</small>`; c.style.display='block'; }
+/* Distance to the nearest wall on each side of a point. Doors and windows count as wall. */
+function span(f, x, z, axis) {
+  let lo=-Infinity, hi=Infinity; const [u,v] = axis==='x' ? [x,z] : [z,x];
+  for (const w of wallLog) if (w.f===f && w.axis===axis && v>=w.a-.05 && v<=w.b+.05) { if (w.hi<=u) lo=Math.max(lo,w.hi); else if (w.lo>=u) hi=Math.min(hi,w.lo); }
+  return isFinite(lo) && isFinite(hi) ? [lo,hi] : null;
+}
+const CEIL1 = { 'Lobby lounge':`19'-6" to 21'-0"`, 'Lobby dining':`10'-6" to 11'-6"`, 'Breakfast':`10'-6" to 11'-6"`, 'Entertainment lounge':`10'-6" to 11'-6"`, 'Meeting room':`11'-0"`, 'Meeting':`9'-6"` };
+function ceiling(f, r) {                                       // from sheets A601 to A605
+  if (r?.type) return f===1 ? `9'-0", kitchenette 8'-0", bath 7'-6"` : `8'-11", lower over the entry and bath (7'-6" to 8'-0")`;
+  if (f>1 && !r) return `8'-0" and 8'-2"`;
+  return f===1 && CEIL1[r?.name];
+}
+const MODEL = 'From the 3D model. Use the printed dimension on the plan for construction.', GUESS = 'Furniture sizes are estimates until the interior design (ID) plans are added.';
+function measureAt(p) {
+  let f=cur; if (!f) { f=1; while (f<5 && LEVEL[f+1]<=p.y+.1) f++; }
+  const y=p.y-base(f), at=(x,h,z)=>new THREE.Vector3(x,base(f)+h,z), v3=new THREE.Vector3(p.x,y,p.z); wipe(dims);
+  const piece = worldPieces.filter(q => q.f===f && q.box.clone().expandByScalar(.1).containsPoint(v3)).sort((a,b) => { const s=q=>{ const d=q.box.getSize(new THREE.Vector3()); return d.x*d.y*d.z; }; return s(a)-s(b); })[0];
+  if (piece && furnGroups[f]?.visible) {
+    const { min:a, max:b } = piece.box, w=b.x-a.x, d=b.z-a.z, h=b.y-Math.max(0,a.y), n=piece.name;
+    dimLine(at(a.x,b.y,b.z),at(b.x,b.y,b.z)); dimLine(at(b.x,b.y,a.z),at(b.x,b.y,b.z)); dimLine(at(a.x,Math.max(0,a.y),b.z),at(a.x,b.y,b.z));
+    return told(n[0].toUpperCase()+n.slice(1), [`${feet(Math.max(w,d))} long × ${feet(Math.min(w,d))} deep`, `${feet(h)} high`], GUESS);
+  }
+  const near = q => q.axis==='x' ? [p.x,p.z] : [p.z,p.x];
+  const wallHit = y>.12 && wallLog.filter(q => { const [c,u]=near(q); return q.f===f && c>=q.lo-.42 && c<=q.hi+.42 && u>=q.a-.4 && u<=q.b+.4; }).sort((q,k) => Math.abs(near(q)[0]-q.c)-Math.abs(near(k)[0]-k.c))[0];
+  if (wallHit) {
+    const w=wallHit, [c,u]=near(w), H=wallTop(f), side=c<w.c ? w.lo-.02 : w.hi+.02, q=(m,h)=>w.axis==='x' ? at(side,h,m) : at(m,h,side);
+    const hole=w.ops.find(o => u>=o.s && u<=o.e && y>=(o.sill||0)-.1 && y<=Math.min(o.head,H)+.1);
+    if (hole) {
+      const top=Math.min(hole.head,LEVEL[f+1]-LEVEL[f]), s=hole.sill||0, win=hole.k==='w'||hole.k==='s'; dimLine(q(hole.s,top),q(hole.e,top)); dimLine(q(hole.e,s),q(hole.e,top));
+      return told(win ? 'Window' : 'Door opening', [`${feet(hole.e-hole.s)} wide × ${feet(top-s)} high`, ...(s ? [`Sill ${feet(s)} above the floor`] : [])], MODEL);
+    }
+    dimLine(q(w.a,H),q(w.b,H)); dimLine(q(w.b,0),q(w.b,H));
+    return told('Wall', [`${feet(w.b-w.a)} long`, `${feet(LEVEL[f+1]-LEVEL[f])} floor to floor`], MODEL+' Wall thickness is not modeled by wall type yet.');
+  }
+  if (y>-.5 && y<.6) {
+    const r=roomList.find(q => q.f===f && q.name && q.rects.some(R => inRoom(p,R))), X_=span(f,p.x,p.z,'x'), Z_=span(f,p.x,p.z,'y'), rows=[];
+    if (X_) dimLine(at(X_[0],.3,p.z),at(X_[1],.3,p.z)); if (Z_) dimLine(at(p.x,.3,Z_[0]),at(p.x,.3,Z_[1]));
+    if (r) { const [a,b,c,e]=r.rects.find(R => inRoom(p,R)); if (r.rects.length===1) rows.push(`${feet(c-a)} × ${feet(e-b)} on the plan grid`, `About ${Math.round((c-a)*(e-b)).toLocaleString('en-US')} sq ft`); }
+    if (X_ && Z_) rows.push(`Clear at this point: ${feet(X_[1]-X_[0])} × ${feet(Z_[1]-Z_[0])}`); else if (X_||Z_) rows.push(`Clear at this point: ${feet((X_||Z_)[1]-(X_||Z_)[0])}`);
+    const c=(r||X_||Z_) && ceiling(f,r); if (c) rows.push('Ceiling '+c);
+    if (rows.length) return told(r ? r.name : 'Corridor', rows, MODEL+' Clear sizes can be a few inches off until each wall type is modeled.');
+  }
+  told('Nothing to size here', ['Try a wall, floor, window or piece of furniture, or use Two points.'], MODEL);
+}
+function measureClick(p) {
+  dirty=true; if (!p) return;
+  if (asking==='item') return measureAt(p);
+  if (!pointA) { wipe(dims); pointA=p.clone(); const d=new THREE.Points(new THREE.BufferGeometry().setFromPoints([p]),dotMat); d.renderOrder=99; dims.add(d); return told('First point set',['Click the second point.'],MODEL); }
+  const a=pointA, d=p.clone().sub(a); pointA=null; wipe(dims); dimLine(a,p);
+  told(feet(d.length()), [`Across ${feet(d.x)} · deep ${feet(d.z)} · up ${feet(d.y)}`], MODEL);
+}
+/* First visible surface under the pointer */
+function surface(e) {
+  ray.setFromCamera(new THREE.Vector2(e.clientX/innerWidth*2-1, 1-e.clientY/innerHeight*2), camera);
+  const shown = o => { for (let k=o;k;k=k.parent) if (!k.visible) return false; return true; };
+  return ray.intersectObjects(scene.children.filter(o => o!==dims && o!==wallDims && o!==hi),true).find(h => h.object.isMesh && shown(h.object))?.point;
+}
+function wallLengths() {
+  wipe(wallDims); if (!wallsOn || !cur || shell) return;
+  for (const w of wallLog) if (w.f===cur && w.b-w.a>=2) { const m=(w.a+w.b)/2, h=base(cur)+wallTop(cur)+.4; tag(wallDims, feet(w.b-w.a), w.axis==='x' ? new THREE.Vector3(w.c,h,m) : new THREE.Vector3(m,h,w.c), 'wall').len=w.b-w.a; }
+  wallDims.children.sort((a,b) => b.len-a.len);
+}
+/* Longest walls first. A label that would cover another waits until you zoom in. */
+function spreadLabels() {
+  const used=[], v=new THREE.Vector3();
+  for (const o of wallDims.children) { v.copy(o.position).project(camera); const x=(v.x+1)/2*innerWidth, y=(1-v.y)/2*innerHeight; o.visible = v.z<1 && !used.some(([a,b]) => Math.abs(a-x)<48 && Math.abs(b-y)<19); if (o.visible) used.push([x,y]); }
+}
+function measureReset() { pointA=null; wipe(dims); wallLengths(); $('#wallsBtn').classList.toggle('on',wallsOn); }
+function setMeasure(on) {
+  measuring=on; stopIntro(); if (!on) wallsOn=false; document.body.classList.toggle('measuring',on); $('#measureBtn').classList.toggle('on',on);
+  $('#hint').textContent = on ? 'Click a wall, floor, window or piece of furniture for its size · drag to rotate' : 'Drag to rotate · scroll to zoom · right-drag to pan · click a room for details'; pick(null); measureReset();
+}
+$('#measureBtn').onclick = () => setMeasure(!measuring);
+$$('[data-q]').forEach(b => b.onclick = () => { asking=b.dataset.q; $$('[data-q]').forEach(k => k.classList.toggle('on',k===b)); $('#hint').textContent = asking==='item' ? 'Click a wall, floor, window or piece of furniture for its size · drag to rotate' : 'Click two points for the distance between them · drag to rotate'; pick(null); measureReset(); });
+$('#wallsBtn').onclick = () => { wallsOn=!wallsOn; if (wallsOn) labelsOn=false; if (wallsOn && (!cur || shell)) setFloor(cur||1); else show(); };
 renderer.domElement.addEventListener('pointerdown', e => { down=[e.clientX,e.clientY]; flight=null; });
 renderer.domElement.addEventListener('pointerup', e => {
-  if (nav!=='orbit' || shell || !down || Math.hypot(e.clientX-down[0],e.clientY-down[1])>5) return;
+  if (nav!=='orbit' || !down || Math.hypot(e.clientX-down[0],e.clientY-down[1])>5) return;
+  if (measuring) return measureClick(surface(e));
+  if (shell) return;
   if (!cur && roofOn) return;
   const f = cur || 5; ray.setFromCamera(new THREE.Vector2(e.clientX/innerWidth*2-1, 1-e.clientY/innerHeight*2), camera);
   const p = ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0), cur ? 0 : -LEVEL[f]), new THREE.Vector3());
@@ -1316,6 +1419,7 @@ const nameAt = (f,x,z) => {
 };
 function caption(t) { const el=$('#caption'); if (el.textContent!==t) el.textContent=t; el.style.opacity = t ? 1 : 0; }
 function setNav(m) {
+  if (m!=='orbit' && measuring) setMeasure(false);
   nav=m; const on=m!=='orbit'; document.body.classList.toggle('nav',on); document.body.classList.toggle('walking',m==='walk'); controls.enabled=!on; flight=null; keys.clear();
   camera.fov=on?62:38; camera.near=on?.25:.6; camera.updateProjectionMatrix(); $('#walkBtn').textContent = on ? 'Leave' : 'Walk'; $('#tourBtn').style.display = on ? 'none' : '';
   if (!on) { caption(''); $('#veil').style.opacity=0; if (document.pointerLockElement) document.exitPointerLock(); }
@@ -1427,7 +1531,7 @@ function frame(now) {
   if (mood!==moodTo) { mood += Math.sign(moodTo-mood)*Math.min(.045,Math.abs(moodTo-mood)); light(mood); dirty=true; }
   if (dirty) {                                             // draws only when something moved, then refines once it stops
     dirty=false; if (taken) baseLights(); taken=0; slow=0; limit=N; resting=now;
-    labelRenderer.domElement.style.visibility = shell ? 'hidden' : ''; renderer.render(scene,camera); labelRenderer.render(scene,camera);
+    if (wallsOn) spreadLabels(); labelRenderer.domElement.style.visibility = shell && !measuring ? 'hidden' : ''; renderer.render(scene,camera); labelRenderer.render(scene,camera);
   } else if (now-resting>160) rest(now);
 }
 function setMood(m) { moodTo = m==='evening' ? 1 : 0; lampsFor(); $$('[data-m]').forEach(b => b.classList.toggle('on', b.dataset.m===m)); dirty=true; }
@@ -1452,7 +1556,7 @@ function walkCheck() {                                    // can every room be r
   }
   if (!track) buildTour(); for (const q of track) { res.tour++; if (hits(q.f,q.x,q.z,.5)) res.tourHits++; } return res;
 }
-window.hotel = { applyLook, setStyle, walkCheck, walkAt, me, step, settle, tourPlace, startTour, track:()=>track, cur:()=>cur, goFloor, place, setNav, rooms:roomList, area:{ first:shoe(GROUND), upper:shoe(UPPER) }, setFloor, fly:k=>fly((VIEW[k] ?? k),0), roof:v=>{ roofOn=v; show(); }, info:renderer.info, camera, controls,
+window.hotel = { setMeasure, measureAt, span, walls:wallLog, pieces:worldPieces, feet, applyLook, setStyle, walkCheck, walkAt, me, step, settle, tourPlace, startTour, track:()=>track, cur:()=>cur, goFloor, place, setNav, rooms:roomList, area:{ first:shoe(GROUND), upper:shoe(UPPER) }, setFloor, fly:k=>fly((VIEW[k] ?? k),0), roof:v=>{ roofOn=v; show(); }, info:renderer.info, camera, controls,
   mood:m=>{ setMood(m); mood=moodTo; light(mood); }, state:()=>taken>=limit, taken:()=>taken, check:clearance, counts:() => { const t={}; for (const r of roomList) if (r.type) { (t[r.type]??=[0,0,0,0,0])[r.f-1]++; } return t; } };
 </script>
 </body>
