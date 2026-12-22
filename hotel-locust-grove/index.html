@@ -39,6 +39,12 @@
   .dim.wall{background:#fff;color:#22282d;border:1px solid #b9b3a8;font-weight:500;font-size:11px;padding:1px 4px}
   #measureBar{display:none} .measuring #measureBar{display:flex} .measuring canvas{cursor:crosshair}
   .measuring #zoomBtn,.measuring #hereBtn{display:none} .nav #measureBtn,.nav #measureBar{display:none!important}
+  #mepBox{display:none;right:14px;top:14px;width:262px;max-height:calc(100vh - 80px);overflow:auto;box-sizing:border-box} .mep #mepBox{display:block} .mep #card,.nav #mepBtn,.mep #legend{display:none!important}
+  #mepBox h2{font:600 16px/1.25 Georgia,serif;margin:0 24px 8px 0} #mepX{position:absolute;right:8px;top:8px;border:0;padding:4px 7px} #mepBox small{display:block;font-size:11px;line-height:1.4;color:var(--soft);margin-top:10px}
+  #mepKey{display:flex;flex-wrap:wrap;gap:3px 10px;font-size:11.5px;margin:9px 0 0} #mepKey i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px}
+  #mepBox h3{font-size:12px;margin:12px 0 4px} .find{border-top:1px solid var(--line)} .find>button{display:flex;gap:8px;width:100%;border:0;padding:7px 0;text-align:left;align-items:flex-start;font-size:12.5px;line-height:1.3;background:none} .find span{flex:1} .find>button b{font-weight:600;color:#b3261e;white-space:nowrap} .find.near>button b{color:#7d5a00}
+  .find i,.flag{font:600 11px/18px inherit;font-family:inherit;font-style:normal;background:#b3261e;color:#fff;border-radius:9px;min-width:18px;height:18px;text-align:center;box-sizing:border-box} .flag{border:1.5px solid #fff;height:23px;min-width:23px;border-radius:12px;line-height:19px;padding:0} .find.near i,.flag.near{background:#e0a100;color:#22282d}
+  .find em{font-style:normal;font-size:12px;color:var(--soft)} .find svg{display:block;width:100%;margin:6px 0;background:#faf8f4;font:10px sans-serif} .find p{font-size:12.5px;line-height:1.45;margin:0 0 9px} .hit{margin-top:9px;padding:8px 9px;background:#f3f0ea;border-radius:6px;font-size:12.5px;line-height:1.45} .hit b{display:block}
   #card small{display:block;color:var(--soft);line-height:1.35;margin-top:7px}
   #walkBtn,#tourBtn{font-weight:600;border-color:var(--ink)}
   #veil{position:fixed;inset:0;background:#0d0f12;opacity:0;pointer-events:none;z-index:5;transition:opacity .22s}
@@ -49,7 +55,7 @@
   .walking #walkHint{display:block} .nav #hint,.nav #card,.nav #legend,.nav #hud p,.nav [data-v],.nav #roofBtn,.nav #lblBtn,.nav #codeBtn{display:none!important}
   #pad{position:fixed;right:16px;bottom:96px;z-index:11;gap:8px} #pad button{width:52px;height:52px;font-size:18px;touch-action:none;user-select:none}
   @media (pointer:coarse){.walking #pad{display:flex}.walking #walkHint{display:none}}
-  @media (max-width:640px){#caption{font-size:21px}#hint{display:none}#hud{width:auto;right:14px}#hud p,#legend.plain{display:none}#card{top:auto;bottom:46px}}
+  @media (max-width:640px){#caption{font-size:21px}#hint{display:none}#hud{width:auto;right:14px}#hud p,#legend.plain{display:none}#card{top:auto;bottom:46px}#mepBox{top:auto;bottom:10px;left:14px;width:auto;max-height:44vh}}
 </style>
 <script type="importmap">
 { "imports": {
@@ -67,7 +73,7 @@
     <button data-f="1">1</button><button data-f="2">2</button><button data-f="3">3</button><button data-f="4">4</button><button data-f="5">5</button>
   </div>
   <div class="btns" id="styleBtns"><button data-s="0" class="on">Modern</button><button data-s="1">Midnight</button><button data-s="2">Resort</button></div>
-  <div class="btns"><button id="walkBtn">Walk</button><button id="tourBtn">Tour (45 s)</button><button id="measureBtn">Measure</button></div>
+  <div class="btns"><button id="walkBtn">Walk</button><button id="tourBtn">Tour (45 s)</button><button id="measureBtn">Measure</button><button id="mepBtn" hidden>Pipes &amp; ducts</button></div>
   <div class="btns" id="measureBar"><button data-q="item" class="on">Click an item</button><button data-q="points">Two points</button><button id="wallsBtn">All walls</button></div>
   <div class="btns">
     <button data-m="day" class="on">Day</button><button data-m="evening">Evening</button>
@@ -82,6 +88,7 @@
   <div id="legend"></div>
 </div>
 <div id="card" class="panel"><button aria-label="Close">✕</button><h2></h2><p></p><button id="zoomBtn">Look inside</button> <button id="hereBtn">Walk here</button></div>
+<div id="mepBox" class="panel"><button id="mepX" aria-label="Close">✕</button><h2>Pipes and ducts</h2><div class="btns"><button data-mep="2">Floor 2 ceiling</button><button data-mep="1">First floor ceiling</button></div><div id="mepKey"><span><i style="background:#8264c0"></i>Air</span><span><i style="background:#2b7de0"></i>Cold</span><span><i style="background:#e8743b"></i>Hot</span><span><i style="background:#f2b48c"></i>Hot return</span><span><i style="background:#2e8b57"></i>Drain</span><span><i style="background:#54463c"></i>Steel</span></div><div id="mepBody"></div><small>Routes and sizes are from the 06-26-26 plan set. The sheets give no heights, so each line is stacked as high as it can go. Not checked: sprinklers, electrical, small room ducts, first floor drains. These are questions for the engineer, not a finding of fault.</small></div>
 <canvas id="ghost"></canvas><div id="veil"></div><div id="styleName"></div><div id="caption"></div>
 <div id="pad"><button data-k="tl">◀</button><button data-k="f">▲</button><button data-k="b">▼</button><button data-k="tr">▶</button></div>
 <div id="walkHint" class="panel">Arrow keys or WASD to walk · click, then move the mouse to look · Shift to hurry · Esc to leave</div>
@@ -1206,7 +1213,7 @@ function show() {
   for (const l of labels) l.visible = labelsOn && !!cur && !shell && l.parent===floors[cur];
   $$('#floorBtns button').forEach(b => b.classList.toggle('on', +b.dataset.f===cur));
   $('#roofBtn').classList.toggle('on', roofOn && !cur); $('#lblBtn').classList.toggle('on', labelsOn);
-  lampsFor(); legend(); pick(null); measureReset(); renderer.shadowMap.needsUpdate = true; dirty = true;
+  lampsFor(); legend(); pick(null); measureReset(); mepShow(); renderer.shadowMap.needsUpdate = true; dirty = true;
 }
 /* Floors show real finishes, or the color code by room type */
 const FINISH = { f_tq:0xa38465, f_tk:0xa38465, f_hq:0x8f7156, f_hk:0x8f7156, f_hs:0x8f7156, f_pub:0xd6cbbb, f_hall:0x8b8177, f_staff:0xb9bcbd, f_bath:0xeceae6 };
@@ -1344,15 +1351,178 @@ function spreadLabels() {
 }
 function measureReset() { pointA=null; wipe(dims); wallLengths(); $('#wallsBtn').classList.toggle('on',wallsOn); }
 function setMeasure(on) {
-  measuring=on; stopIntro(); if (!on) wallsOn=false; document.body.classList.toggle('measuring',on); $('#measureBtn').classList.toggle('on',on);
+  measuring=on; if (on) setMep(false); stopIntro(); if (!on) wallsOn=false; document.body.classList.toggle('measuring',on); $('#measureBtn').classList.toggle('on',on);
   $('#hint').textContent = on ? 'Click a wall, floor, window or piece of furniture for its size · drag to rotate' : 'Drag to rotate · scroll to zoom · right-drag to pan · click a room for details'; pick(null); measureReset();
 }
 $('#measureBtn').onclick = () => setMeasure(!measuring);
 $$('[data-q]').forEach(b => b.onclick = () => { asking=b.dataset.q; $$('[data-q]').forEach(k => k.classList.toggle('on',k===b)); $('#hint').textContent = asking==='item' ? 'Click a wall, floor, window or piece of furniture for its size · drag to rotate' : 'Click two points for the distance between them · drag to rotate'; pick(null); measureReset(); });
 $('#wallsBtn').onclick = () => { wallsOn=!wallsOn; if (wallsOn) labelsOn=false; if (wallsOn && (!cur || shell)) setFloor(cur||1); else show(); };
+/* =====================================================================
+   PIPES AND DUCTS. Floor 2's lines, traced from sheets M102 and P102, and
+   the first floor ceiling below them (M203, M204, P303, S-1.1), where floor
+   2's drains hang. The sheets give routes and sizes but no heights, so each
+   line is stacked as high as it will go and the total is held against the
+   space above the ceiling. Heights here are inches above that floor.
+   ===================================================================== */
+const WRAP = 1.5;                                                              // duct insulation, M001 note 14
+const OD = { '1"':1.125, '1-1/4"':1.375, '1-1/2"':1.625, '2"':2.125, '2-1/2"':2.625, '3"':3.125, '4"':4.5 };
+const coat = (sys,size) => sys==='drain' ? 0 : sys==='hot' ? (size==='2-1/2"' || size==='3"' ? 1.5 : 1) : size==='1"' ? .5 : 1;   // P003, Insulation
+const SPACE = { 1:{ under:152.5 }, 2:{ under:113.25 } };                       // underside of the joists above
+const JOB = { duct:'Air duct', cold:'Cold water', hot:'Hot water', back:'Hot water return', drain:'Drain' };
+const INK = { duct:0x8264c0, cold:0x2b7de0, hot:0xe8743b, back:0xf2b48c, drain:0x2e8b57, beam:0x54463c };
+/* Ducts: floor, name, x0,x1, z0,z1, depth, sheet. Outer metal size; the wrap is added when drawn and checked. */
+const DUCTS = [
+  [2,'8×8',7.33,62.3,104.68,105.35,8,'M102'], [2,'16×8',63.48,142.33,104.35,105.68,8,'M102'], [2,'16×8',141,142.33,86.07,104.35,8,'M102'],
+  [2,'22×10',135.12,143.53,84.23,86.07,10,'M102'], [2,'8×8',141.36,142.02,7.59,84.23,8,'M102'],
+  [1,'8" round',10.33,39.82,102.88,103.54,8,'M203'], [1,'8" round',41.16,124.94,104.56,105.22,8,'M203'],
+  [1,'16×10',42.63,58.21,102.98,104.3,10,'M203'], [1,'26×12',58.21,60.38,102.08,107.26,12,'M203'], [1,'20×10',60.38,101.6,102.63,104.3,10,'M203'],
+  [1,'10×10',101.6,112,103.45,104.28,10,'M204'], [1,'16×12 return',62,129,106.28,107.62,12,'M203'],
+].map(([f,name,x0,x1,z0,z1,d,sheet]) => ({ f,sys:'duct',name,x0,x1,z0,z1,d,sheet,round:/round/.test(name) }));
+/* Pipes: floor, system, size, axis it runs along, the fixed coordinate, from, to, main? */
+const PIPES = [], pipe = (f,sys,size,axis,c,a,b,main,sheet='P102') => PIPES.push({ f,sys,size,axis,c,a,b,main,sheet,out:OD[size]+2*coat(sys,size) });
+pipe(2,'cold','1-1/4"','x',104.41,11.34,25,1); pipe(2,'cold','3"','x',104.41,25,161.68,1);
+pipe(2,'hot','1"','x',104.88,10.05,25,1); pipe(2,'hot','2-1/2"','x',104.88,25,161.06,1);
+pipe(2,'cold','1-1/4"','z',142.3,6.75,31,1); pipe(2,'cold','2"','z',142.3,31,79.57,1); pipe(2,'cold','2-1/2"','z',142.3,79.57,104.41,1);
+pipe(2,'hot','1-1/4"','z',142.77,7.12,31,1); pipe(2,'hot','2"','z',142.77,31,104.88,1);
+pipe(2,'back','1"','x',105.41,10.05,158.38,1); pipe(2,'back','1"','z',143.28,7.53,105.41,1);
+for (const z of [6.75,18,31.83,43.6,57.59,69.12]) pipe(2,'cold','1-1/2"','x',z,137.96,142.3);
+for (const z of [7.12,18.4,32.19,43.96,57.95,69.51]) pipe(2,'hot','1"','x',z,136.98,142.77);
+pipe(2,'cold','1-1/2"','x',79.57,119.44,142.3); pipe(2,'hot','1"','x',82.27,131.26,142.77); pipe(2,'cold','1-1/2"','x',82.69,131.64,142.3);
+for (const z of [20.07,32.19,43.68,57.45,68.76,82.36,93.87]) pipe(2,'cold','1-1/2"','x',z,142.3,146.65);
+for (const z of [20.44,32.53,44.04,57.8,69.12,82.77,94.21]) pipe(2,'hot','1"','x',z,142.77,147.61);
+for (const x of [11.38,19.2,30.52,45.78,56.38,68.4,78.66,92.18,103.41]) pipe(2,'cold','1-1/2"','z',x,101.03,104.41);
+for (const x of [11.02,18.82,30.09,45.44,56.01,68.06,78.32,91.84,103.06]) pipe(2,'hot','1"','z',x,100.05,104.88);
+for (const x of [23.22,33.25,45.72,116.13,127.8,141.62,153.13]) pipe(2,'cold','1-1/2"','z',x,104.41,108.8);
+for (const x of [22.85,32.92,45.34,115.7,127.43,141.26,152.76]) pipe(2,'hot','1"','z',x,104.88,109.79);
+/* Floor 2's drains hang under floor 2, so they belong to the first floor's ceiling. */
+pipe(1,'drain','4"','x',103.61,9.94,102.16,1); pipe(1,'drain','4"','x',103.61,114.89,162.08,1); pipe(1,'drain','4"','z',141.3,7.96,103.61,1); pipe(1,'drain','4"','x',84.87,138.64,141.3,1);
+for (const x of [10.14,14.38,17.94,29.21,44.53,55.13,67.18,77.44,90.96,102.16]) pipe(1,'drain','4"','z',x,x===14.38?101.96:99.62,103.61);
+for (const x of [21.97,32.04,44.46,114.89,126.56,140.73,151.88]) pipe(1,'drain','4"','z',x,103.61,110.2);
+pipe(1,'drain','4"','z',60.61,103.61,112);
+for (const z of [7.96,19.31,33.04,44.84,58.83,70.4]) pipe(1,'drain','4"','x',z,136.57,141.3);
+for (const z of [21.32,33.41,44.92,58.69,70.01,83.04,95.09]) pipe(1,'drain','4"','x',z,141.3,148.04);
+pipe(1,'cold','3"','x',104.67,24.1,32,1,'P303'); pipe(1,'cold','1-1/4"','x',104.67,32,110.7,1,'P303'); pipe(1,'hot','2-1/2"','x',105.18,24.1,32,1,'P303'); pipe(1,'hot','1-1/4"','x',105.18,32,110.7,1,'P303');
+const BEAMS = [[62.06,140.5,'W24×103','8'],[73.73,140.9,'W24×84','9'],[85.4,140.7,'W24×117','10']];   // grid line, underside, size (S-1.1)
+/* Ceiling height in inches along floor 2's corridor (A602). First floor hallway: 10'-6" (A601). */
+const CEIL_X = [[5.4,109,98],[109,117.4,96],[117.4,125.6,98],[125.6,144.7,96],[144.7,153,98],[153,170,96]], CEIL_Z = [[0,6.6,96],[6.6,19.2,98],[19.2,32.2,96],[32.2,44.4,98],[44.4,57.4,96],[57.4,69.8,98],[69.8,82.8,96],[82.8,95.1,98],[95.1,101.7,96]];
+const inches = v => { const r=Math.round(v*8), n=Math.floor(r/8); return (n||!(r%8) ? n : '')+['','⅛','¼','⅜','½','⅝','¾','⅞'][r%8]+'"'; };
+const nice = s => s.replace('-1/4','¼').replace('-1/2','½');
+
+/* Lowest point of the drain: 1/8" of fall per foot toward its stack, set as high as the beams allow. */
+const drainY = (x,z) => x<110 ? 138.45+.125*(x-85.4+Math.abs(z-103.61)) : 139.6+.125*(Math.abs(x-141.3)+Math.abs(z-84.87));
+function clashes() {
+  const all=[], P=WRAP/12, add=(kind,f,a,b,x0,x1,z0,z1,need,space,at) => all.push({ kind,f,a,b,x0,x1,z0,z1,need,space,at,fits:space-need });
+  const ribs = d => d.f===1 ? BEAMS.filter(b => d.x0<b[0] && d.x1>b[0]) : [];
+  for (const d of DUCTS) {
+    for (const b of ribs(d)) if (d.d+2*WRAP>b[1]-126-.25) add('beam',1,d,null,b[0]-.4,b[0]+.4,d.z0,d.z1,d.d+2*WRAP,b[1]-126,b);
+    for (const p of PIPES) {
+      if (p.f!==d.f || p.sys==='back') continue;                                // the return's size is not on the sheet
+      const r=p.out/24, [x0,x1,z0,z1] = p.axis==='x' ? [p.a,p.b,p.c-r,p.c+r] : [p.c-r,p.c+r,p.a,p.b];
+      const X0=Math.max(x0,d.x0-P), X1=Math.min(x1,d.x1+P), Z0=Math.max(z0,d.z0-P), Z1=Math.min(z1,d.z1+P); if (X1-X0<=0 || Z1-Z0<=0) continue;
+      const need=d.d+2*WRAP+p.out, long=d.x1-d.x0>d.z1-d.z0 ? 'x' : 'z', along=p.axis===long;
+      if (d.f===1) { for (const b of ribs(d)) if (X0<b[0] && X1>b[0]) add('under',1,d,p,b[0]-.4,b[0]+.4,Z0,Z1,need,b[1]-126,b); if (!along && need>25) add('cross',1,d,p,X0,X1,Z0,Z1,need,26.5); continue; }
+      if (along ? Math.min(X1-X0,Z1-Z0)<Math.min(.2,r) : (p.axis==='x' ? X1-X0 : Z1-Z0)<.5) continue;     // only brushes past: a small shift clears it
+      if (!along && !p.main && (p.axis==='x' ? p.a>d.x0-P || p.b<d.x1+P : p.a>d.z0-P || p.b<d.z1+P) && Math.abs((p.axis==='x'?d.x1:d.z1)-(p.axis==='x'?d.x0:d.z0))<1 && p.sys==='hot') continue;  // tees off below the duct already
+      const zones=(d.z0+d.z1)/2<101.7 ? CEIL_Z : CEIL_X, t0=zones===CEIL_Z ? Z0 : X0, t1=zones===CEIL_Z ? Z1 : X1;
+      for (const [a,b,h] of zones) { const u=Math.max(a,t0), v=Math.min(b,t1); if (v-u<.05) continue; add(along ? 'along' : p.main ? 'cross' : 'branch',2,d,p,...(zones===CEIL_Z ? [X0,X1,u,v] : [u,v,Z0,Z1]),need,113.25-h); }
+    }
+  }
+  return all.filter(q => q.fits<1);
+}
+/* One entry per place a person has to solve, worst line first */
+function findings() {
+  const at=new Map(), key=q => q.kind==='beam' ? 'beam' : q.kind==='under' ? 'under'+q.b.sys.replace(/hot|cold/,'water') : q.kind==='branch' ? 'branch'+(q.a.x0>130 ? 'N' : 'W') : [q.f,q.a.name,Math.round(q.a.x0),q.fits<0,q.kind,q.kind==='along' && q.fits<0 ? Math.round(q.x0) : ''].join();
+  for (const q of clashes()) { const k=key(q); (at.get(k) ?? at.set(k,[]).get(k)).push(q); }
+  const merged=[...at.values()].map(l => { l.sort((a,b)=>a.fits-b.fits); return { list:l, ...l[0], x0:Math.min(...l.map(q=>q.x0)), x1:Math.max(...l.map(q=>q.x1)), z0:Math.min(...l.map(q=>q.z0)), z1:Math.max(...l.map(q=>q.z1)) }; });
+  return merged.sort((a,b) => (a.fits>=0)-(b.fits>=0) || (b.kind==='cross')-(a.kind==='cross') || a.fits-b.fits).map((q,i) => ({ ...q, n:i+1 }));
+}
+
+/* What each entry means, in plain words */
+function explain(q) {
+  const run=Math.round(Math.max(q.x1-q.x0,q.z1-q.z0)), over=inches(-q.fits), n=q.list.length, duct=q.a.name+(q.a.round || /return/.test(q.a.name) ? ' duct' : ' air duct'), line=q.b && `${nice(q.b.size)} ${JOB[q.b.sys].toLowerCase()}`;
+  const flat=inches(q.space-2*WRAP-(q.b?.out??0));
+  if (q.kind==='cross') return { t:`Water mains cross the ${duct}`, w:'Floor 2, north corridor beside the housekeeping shaft', d:`The mains have to pass this duct, so sliding them sideways won't clear it. It works if the duct piece is ${flat} deep or less, or the ceiling here drops ${over}.` };
+  if (q.kind==='under') return q.b.sys==='drain'
+    ? { t:`Floor 2's drain runs under the supply duct at ${n} beams`, w:'First floor hallway, grid lines 8, 9 and 10', d:`The steel hangs down about 2 ft and leaves ${inches(q.space)} above the ceiling. The duct alone uses ${inches(q.a.d+2*WRAP)}. The drain needs its own lane, or an opening through the steel that the structural engineer designs.` }
+    : { t:'Water lines under the outside air duct at 3 beams', w:'First floor hallway, grid lines 8, 9 and 10', d:`It fits by ${inches(q.fits)} with nothing left for hangers.` };
+  if (q.kind==='beam') return { t:`Return duct under ${n} steel beams`, w:'First floor hallway, grid lines 8, 9 and 10', d:`A 12" duct with the 1½" wrap on both sides needs 15". An 11" deep duct would clear all three beams.` };
+  if (q.kind==='branch') return { t:`${n} cold water branches cross the ${duct}`, w:q.a.x0>130 ? 'Floor 2, north corridor' : 'Floor 2, west corridor', d:`It fits by ${inches(q.fits)} before hangers and the ceiling grid.` };
+  return q.fits<0 ? { t:`${line[0].toUpperCase()+line.slice(1)} main under the ${duct}, ${run} ft`, w:q.a.x1-q.a.x0<2 ? 'Floor 2, north corridor' : `Floor 2, ${q.x0<60 ? 'west' : q.x0<110 ? 'middle of the' : 'main'} corridor${q.x0>110 ? ' near the lifts' : ''}`, d:'The corridor is wide enough to run them side by side. The sheets draw one on top of the other, so the engineer needs to show which one moves.' }
+    : { t:`${line[0].toUpperCase()+line.slice(1)} main under the ${duct}, ${run} ft`, w:'Floor 2, corridor near the lifts', d:`It fits by ${inches(q.fits)} because the ceiling is 2" lower here.` };
+}
+/* The same spot cut through and drawn to scale */
+function cutaway(q) {
+  const k=5, W=236, top=16, line=top+q.space*k, dw=(q.a.round ? q.a.d : Math.min(26,Math.min(q.a.x1-q.a.x0,q.a.z1-q.a.z0)*12))*k, w=WRAP*k, x=W/2-dw/2, dy=top+w, h=Math.max(line,top+q.need*k)+20, c=t=>'#'+INK[t].toString(16).padStart(6,'0');
+  const r=q.b ? q.b.out*k/2 : 0, py=top+(q.a.d+2*WRAP)*k+r, metal=q.b ? OD[q.b.size]*k/2 : 0;
+  const duct=q.a.round ? `<circle cx="${W/2}" cy="${dy+q.a.d*k/2}" r="${q.a.d*k/2+w}" fill="#eceff1" stroke="#8a949b" stroke-dasharray="3 2"/><circle cx="${W/2}" cy="${dy+q.a.d*k/2}" r="${q.a.d*k/2}" fill="${c('duct')}"/>`
+    : `<rect x="${x-w}" y="${top}" width="${dw+2*w}" height="${q.a.d*k+2*w}" fill="#eceff1" stroke="#8a949b" stroke-dasharray="3 2"/><rect x="${x}" y="${dy}" width="${dw}" height="${q.a.d*k}" fill="${c('duct')}"/>`;
+  const side=q.kind==='cross' || q.kind==='branch', tube=!q.b ? '' : side ? `<rect x="22" y="${py-r}" width="${W-44}" height="${2*r}" fill="${c(q.b.sys)}" opacity=".3"/><rect x="22" y="${py-metal}" width="${W-44}" height="${2*metal}" fill="${c(q.b.sys)}"/>` : `<circle cx="${W/2}" cy="${py}" r="${r}" fill="${c(q.b.sys)}" opacity=".3"/><circle cx="${W/2}" cy="${py}" r="${metal}" fill="${c(q.b.sys)}"/>`;
+  return `<svg viewBox="0 0 ${W} ${h}" role="img" aria-label="Section to scale: needs ${inches(q.need)}, has ${inches(q.space)}"><rect width="${W}" height="${top}" fill="#54463c"/><text x="6" y="11.5" fill="#fff">${q.at ? 'Steel beam '+q.at[2] : 'Floor joists above'}</text>${duct}${tube}<line x1="0" x2="${W}" y1="${line}" y2="${line}" stroke="${q.fits<0?'#b3261e':'#22282d'}" stroke-width="2"/><text x="4" y="${line-5}">Ceiling</text><text x="${W/2}" y="${dy+q.a.d*k/2+4}" text-anchor="middle" fill="#fff" font-weight="600">${q.a.name}</text></svg>`;
+}
+
+let mepOn=false, found=null, openAt=0; const mep={}, mepSolids=[];
+function drawMep() {
+  if (found) return; found=findings();
+  const paint={}; for (const k in INK) paint[k]=new THREE.MeshStandardMaterial({ color:INK[k], roughness:.6, ...(k==='duct' ? { transparent:true, opacity:.5, depthWrite:false } : k==='beam' ? { transparent:true, opacity:.8 } : {}) });
+  for (const f of [1,2]) { mep[f]=new THREE.Group(); mep[f].visible=false; floors[f].add(mep[f]); }
+  const put=(f,geo,sys,line) => { const m=new THREE.Mesh(geo,paint[sys]); m.userData.line=line; mep[f].add(m); mepSolids.push(m); return m; }, Y=(f,v) => LEVEL[f]+v/12;
+  const rod=(f,a,b,r,sys,line) => { const m=put(f,new THREE.CylinderGeometry(r,r,a.distanceTo(b),14),sys,line); m.position.copy(a).lerp(b,.5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),b.clone().sub(a).normalize()); };
+  const P=WRAP/12;
+  for (const d of DUCTS) {
+    const top=d.f===2 ? 113.25 : d.d===12 && !/return/.test(d.name) ? 152.5 : 140.5, y=Y(d.f,top-WRAP-d.d/2), z=(d.z0+d.z1)/2;
+    if (d.round) rod(d.f,new THREE.Vector3(d.x0,y,z),new THREE.Vector3(d.x1,y,z),d.d/24+P,'duct',d);
+    else put(d.f,new THREE.BoxGeometry(d.x1-d.x0+2*P,d.d/12+2*P,d.z1-d.z0+2*P),'duct',d).position.set((d.x0+d.x1)/2,y,z);
+  }
+  for (const p of PIPES) {
+    const h=(x,z) => p.sys==='drain' ? drainY(x,z) : (p.f===2 ? 102.25 : 129.5)-p.out/2, q=t => p.axis==='x' ? new THREE.Vector3(t,Y(p.f,h(t,p.c)),p.c) : new THREE.Vector3(p.c,Y(p.f,h(p.c,t)),t);
+    const cut=p.sys==='drain' && p.axis==='z' && p.main ? [p.a,84.87,p.b] : [p.a,p.b];
+    for (let i=1;i<cut.length;i++) rod(p.f,q(cut[i-1]),q(cut[i]),p.out/24,p.sys,p);
+  }
+  for (const b of BEAMS) put(1,new THREE.BoxGeometry(.85,(165-b[1])/12,12),'beam',{ sys:'beam', beam:b }).position.set(b[0],Y(1,(165+b[1])/2),104.8);
+  for (const q of found) for (const c of q.list) {
+    const bad=q.fits<0, m=new THREE.Mesh(new THREE.BoxGeometry(c.x1-c.x0+.3,q.need/12,c.z1-c.z0+.3),new THREE.MeshBasicMaterial({ color:bad?0xd3261b:0xe0a100, transparent:true, opacity:bad?.42:.3, depthTest:false, depthWrite:false }));
+    m.renderOrder=50; m.position.set((c.x0+c.x1)/2,Y(c.f,(c.f===2 ? 113.25 : c.at ? c.at[1] : 152.5)-c.need/2),(c.z0+c.z1)/2); mep[c.f].add(m);
+  }
+  for (const q of found) { const m=q.list[Math.floor(q.list.length/2)], el=document.createElement('button'); el.className='flag '+(q.fits<0?'':'near'); el.textContent=q.n; el.setAttribute('aria-label','Open item '+q.n); el.onclick=()=>openFind(q.n); el.addEventListener('pointerdown',e=>e.stopPropagation()); el.style.pointerEvents='auto'; const o=new CSS2DObject(el); o.position.set((m.x0+m.x1)/2,Y(q.f,(q.f===2?118:158)),(m.z0+m.z1)/2); mep[q.f].add(o); }
+}
+function mepList(hit='') {
+  const bad=found.filter(q=>q.fits<0), near=found.filter(q=>q.fits>=0), row=q => { const e=explain(q), on=q.n===openAt; return `<div class="find${q.fits<0?'':' near'}${on?' on':''}"><button data-n="${q.n}" aria-expanded="${on}"><i>${q.n}</i><span>${e.t}</span><b>${q.fits<0 ? inches(-q.fits)+' over' : inches(q.fits)+' spare'}</b></button>${on ? `<div><em>${e.w}</em>${cutaway(q)}<p>Needs <b>${inches(q.need)}</b>, has <b>${inches(q.space)}</b>. ${e.d}</p></div>` : ''}</div>`; };
+  $('#mepBody').innerHTML=(hit ? `<div class="hit">${hit}</div>` : '')+`<h3>Doesn't fit as drawn (${bad.length})</h3>${bad.map(row).join('')}<h3>Fits with under 1" to spare (${near.length})</h3>${near.map(row).join('')}`;
+  $$('#mepBody [data-n]').forEach(b => b.onclick=()=>openFind(+b.dataset.n===openAt ? 0 : +b.dataset.n));
+  $$('[data-mep]').forEach(b => b.classList.toggle('on',+b.dataset.mep===cur));
+}
+function openFind(n) {
+  openAt=n; const q=found.find(k=>k.n===n); if (!q) return mepList();
+  if (cur!==q.f) { cur=q.f; shell=false; show(); } mepList(); $('#mepBody .on')?.scrollIntoView({ block:'nearest' });
+  const x=(q.x0+q.x1)/2, z=(q.z0+q.z1)/2, s=Math.max(9,Math.max(q.x1-q.x0,q.z1-q.z0)), y=q.f===2 ? 9 : 12, off=innerWidth>900 ? s*.17 : 0; fly({ p:[x+off+s*.12,y+s*.85+5,z+s*.75+5], t:[x+off,y-1,z] });
+}
+function mepShow() {                                       // runs after every floor change
+  if (mepOn && (nav!=='orbit' || shell || cur!==1 && cur!==2)) return setMep(false);
+  for (const f in mep) mep[f].visible=mepOn && cur===+f; if (!mepOn) return;
+  for (const f in furnGroups) furnGroups[f].visible=false; for (const l of labels) l.visible=false; mepList();
+}
+function setMep(on) {
+  if (mepOn===on) return; mepOn=on; if (on && measuring) setMeasure(false); stopIntro(); if (on) drawMep(); openAt=0; document.body.classList.toggle('mep',on); $('#mepBtn').classList.toggle('on',on);
+  $('#hint').textContent = on ? 'Click a pipe, a duct or a numbered flag · drag to rotate · scroll to zoom' : 'Drag to rotate · scroll to zoom · right-drag to pan · click a room for details';
+  if (on) setFloor(2); else if (nav==='orbit') show();
+}
+function mepClick(e) {
+  ray.setFromCamera(new THREE.Vector2(e.clientX/innerWidth*2-1, 1-e.clientY/innerHeight*2), camera);
+  const hits=ray.intersectObjects(mepSolids.filter(m => m.parent===mep[cur])), h=hits.find(k => !/duct|beam/.test(k.object.userData.line.sys)) ?? hits[0]; if (!h) return mepList();
+  const l=h.object.userData.line; dirty=true;
+  if (l.beam) return mepList(`<b>Steel beam ${l.beam[2]}</b>Grid line ${l.beam[3]}, sheet S-1.1<br>${inches(l.beam[1]-126)} between the beam and the 10'-6" ceiling`);
+  if (l.sys==='duct') return mepList(`<b>Air duct ${l.name}</b>Sheet ${l.sheet}, ${feet(Math.max(l.x1-l.x0,l.z1-l.z0))} long here<br>${inches(l.d+2*WRAP)} deep with the 1½" wrap`);
+  mepList(`<b>${JOB[l.sys]}${l.sys==='back' ? '' : ' '+nice(l.size)}</b>Sheet ${l.sheet}, ${feet(l.b-l.a)} long here<br>${l.sys==='back' ? 'Size is not on the sheet, so it is left out of the checks' : l.sys==='drain' ? 'Falls ⅛" per foot toward its stack' : inches(l.out)+' across with insulation'}`);
+}
+/* The investor link stays clean. Add ?check to the address for the construction review. */
+const reviewing=/[?&]check\b/.test(location.search); $('#mepBtn').hidden=!reviewing;
+$('#mepBtn').onclick = () => setMep(!mepOn);
+$('#mepX').onclick = () => setMep(false);
+$$('[data-mep]').forEach(b => b.onclick = () => { openAt=0; setFloor(+b.dataset.mep); });
 renderer.domElement.addEventListener('pointerdown', e => { down=[e.clientX,e.clientY]; flight=null; });
 renderer.domElement.addEventListener('pointerup', e => {
   if (nav!=='orbit' || !down || Math.hypot(e.clientX-down[0],e.clientY-down[1])>5) return;
+  if (mepOn) return mepClick(e);
   if (measuring) return measureClick(surface(e));
   if (shell) return;
   if (!cur && roofOn) return;
@@ -1420,7 +1590,7 @@ const nameAt = (f,x,z) => {
 function caption(t) { const el=$('#caption'); if (el.textContent!==t) el.textContent=t; el.style.opacity = t ? 1 : 0; }
 function setNav(m) {
   if (m!=='orbit' && measuring) setMeasure(false);
-  nav=m; const on=m!=='orbit'; document.body.classList.toggle('nav',on); document.body.classList.toggle('walking',m==='walk'); controls.enabled=!on; flight=null; keys.clear();
+  nav=m; if (m!=='orbit') setMep(false); const on=m!=='orbit'; document.body.classList.toggle('nav',on); document.body.classList.toggle('walking',m==='walk'); controls.enabled=!on; flight=null; keys.clear();
   camera.fov=on?62:38; camera.near=on?.25:.6; camera.updateProjectionMatrix(); $('#walkBtn').textContent = on ? 'Leave' : 'Walk'; $('#tourBtn').style.display = on ? 'none' : '';
   if (!on) { caption(''); $('#veil').style.opacity=0; if (document.pointerLockElement) document.exitPointerLock(); }
 }
@@ -1540,7 +1710,8 @@ $$('[data-m]').forEach(b => b.onclick = () => setMood(b.dataset.m));
 light(0); baseLights(); resize(); show(); fly(VIEW.home,0); requestAnimationFrame(frame);
 let introT=0; function stopIntro() { clearTimeout(introT); }
 /* Opening shot: the whole hotel from above, then inside the lounge. Any click or key stops it. */
-if (!/intro=0/.test(location.search)) {
+if (reviewing) setMep(true);
+else if (!/intro=0/.test(location.search)) {
   introT=setTimeout(() => { cur=1; shell=true; show(); fly(VIEW.inside,4.2); },2600); const stop=stopIntro;
   for (const e of ['pointerdown','wheel','keydown']) addEventListener(e,stop,{ once:true });
 }
@@ -1556,7 +1727,7 @@ function walkCheck() {                                    // can every room be r
   }
   if (!track) buildTour(); for (const q of track) { res.tour++; if (hits(q.f,q.x,q.z,.5)) res.tourHits++; } return res;
 }
-window.hotel = { setMeasure, measureAt, span, walls:wallLog, pieces:worldPieces, feet, applyLook, setStyle, walkCheck, walkAt, me, step, settle, tourPlace, startTour, track:()=>track, cur:()=>cur, goFloor, place, setNav, rooms:roomList, area:{ first:shoe(GROUND), upper:shoe(UPPER) }, setFloor, fly:k=>fly((VIEW[k] ?? k),0), roof:v=>{ roofOn=v; show(); }, info:renderer.info, camera, controls,
+window.hotel = { mepSpots:()=>found, mepAt:l=>{ const m=mepSolids.find(k=>k.userData.line===l); return m.getWorldPosition(new THREE.Vector3()).toArray(); }, clashes, findings, explain, setMep, openFind, ducts:DUCTS, pipes:PIPES, setMeasure, measureAt, span, walls:wallLog, pieces:worldPieces, feet, applyLook, setStyle, walkCheck, walkAt, me, step, settle, tourPlace, startTour, track:()=>track, cur:()=>cur, goFloor, place, setNav, rooms:roomList, area:{ first:shoe(GROUND), upper:shoe(UPPER) }, setFloor, fly:k=>fly((VIEW[k] ?? k),0), roof:v=>{ roofOn=v; show(); }, info:renderer.info, camera, controls,
   mood:m=>{ setMood(m); mood=moodTo; light(mood); }, state:()=>taken>=limit, taken:()=>taken, check:clearance, counts:() => { const t={}; for (const r of roomList) if (r.type) { (t[r.type]??=[0,0,0,0,0])[r.f-1]++; } return t; } };
 </script>
 </body>
