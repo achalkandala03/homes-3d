@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <title>Locust Grove hotel · 3D model</title>
 <meta name="description" content="Interactive 3D model of a five-floor hotel with 139 guest rooms. Orbit the building, open any floor, walk inside at eye level, play a 45-second guided tour, and switch between day and evening and three luxury interior styles. Also known as a dollhouse view, virtual tour or architectural walkthrough.">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#dfe5e8"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Locust Grove">
 <style>
   :root{--ink:#22282d;--soft:#5d666d;--line:#d9d5cd;--brass:#a9823f}
   html,body{margin:0;height:100%;overflow:hidden;background:#dfe5e8;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}
@@ -57,28 +58,44 @@
   .walking #walkHint{display:block} .nav #hint,.nav #card,.nav #legend,.nav #hud p,.nav [data-v],.nav #roofBtn,.nav #lblBtn,.nav #codeBtn{display:none!important}
   #pad{position:fixed;right:16px;bottom:96px;z-index:11;gap:8px} #pad button{width:52px;height:52px;font-size:18px;touch-action:none;user-select:none}
   @media (pointer:coarse){.walking #pad{display:flex}.walking #walkHint{display:none}}
-  #dock,#sheetTab,#moreBtn{display:none} #touch{display:none}
+  #dock,#grab,#moreBtn,#touch,#viewSheet,#stick,#toast,.stepper{display:none} .ic{display:none}
+  #load{position:fixed;inset:0;z-index:20;display:grid;place-content:center;justify-items:center;gap:14px;background:#dfe5e8;font:600 18px/1.3 Georgia,serif;text-align:center;transition:opacity .4s} #load i{width:30px;height:30px;border:3px solid #fff;border-top-color:var(--ink);border-radius:50%;animation:spin .9s linear infinite} @keyframes spin{to{transform:rotate(1turn)}}
+  #modeBtns em{font-style:normal} canvas{touch-action:none} html,body{overscroll-behavior:none} button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
   @media (pointer:coarse){button:not(.flag){min-height:36px}}
-  /* Phone: one strip on top, one bar at the bottom, and a sheet that folds away */
-  .phone #hud{top:8px;left:8px;right:8px;width:auto;padding:6px;border-radius:12px;box-sizing:border-box;max-height:calc(100dvh - 90px);overflow:auto}
-  .phone #hud h1,.phone #hud p,.phone #hint,.phone #walkHint,.phone #legend.plain{display:none!important}
-  .phone #hud>*{display:none} .phone #hud>.strip{display:flex} .phone.more #hud>.btns{display:flex;margin:8px 2px 0} .phone.more #hud>#legend:not(.plain){display:block} .phone.nav #hud>.btns:not(.strip){display:none}
-  .strip{gap:6px} .phone #floorBtns{display:flex;flex:1;flex-wrap:nowrap;margin:0;gap:4px} .phone #floorBtns button{flex:1;padding:0 4px;white-space:nowrap} .phone #floorBtns button:first-child{flex:1.7}
-  .phone #moreBtn{display:block} .phone.nav #moreBtn{display:none}
-  .phone #dock{display:block;position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:12;background:rgba(255,255,255,.96);border-radius:12px;box-shadow:0 2px 12px rgba(0,0,0,.18);padding:6px}
-  .phone #dock .btns{flex-wrap:nowrap;margin:0} .phone #dock .btns button{flex:1;padding:0 4px;white-space:nowrap;min-height:42px} .phone #dock #measureBar .btns{margin-bottom:6px} .phone #dock #measureBar button{min-height:36px}
-  .phone.measuring #dock #measureBar{display:block}
-  .phone #card,.phone #mepBox{top:auto;left:8px;right:8px;width:auto;bottom:var(--dock,66px);max-height:34dvh;overflow:auto;z-index:11;box-sizing:border-box;padding-top:10px;overscroll-behavior:contain}
-  .phone .find{scroll-margin-top:42px} .phone.measuring .lbl{visibility:hidden!important}
-  .phone.fold #card,.phone.fold #mepBox{max-height:42px;overflow:hidden}
-  .phone #sheetTab{position:fixed;bottom:var(--tab,0);right:52px;z-index:12;min-height:30px;padding:4px 10px;border:0;background:none;color:var(--soft)} .phone.sheet #sheetTab{display:block}
-  .phone #card h2,.phone #mepBox h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .phone #card h2,.phone #mepBox h2{position:sticky;top:-10px;z-index:2;margin:-10px -14px 4px;padding:10px 130px 8px 14px;background:#fff} .phone #mepX,.phone #card button[aria-label=Close]{position:fixed;right:14px;top:auto;bottom:var(--tab,0);z-index:12;min-height:30px;width:36px}
-  .phone #mepBox .btns{display:inline-flex;margin:0 8px 6px 0}
-  .phone #touch{display:grid;gap:6px;position:fixed;right:8px;top:62px;z-index:9} .phone.nav #touch,.phone.more #touch{display:none} #touch button{width:42px;height:42px;padding:0;font-size:19px;line-height:1;background:rgba(255,255,255,.94);box-shadow:0 1px 6px rgba(0,0,0,.16);border:0;border-radius:10px;touch-action:none;user-select:none;-webkit-user-select:none}
-  .phone #caption{font-size:20px;bottom:auto;top:66px} .phone .lbl{font-size:9.5px} .phone .lbl b{font-size:10.5px}
-  .phone #pad{bottom:calc(76px + env(safe-area-inset-bottom));right:auto;left:50%;transform:translateX(-50%)} .phone.walking #pad{display:flex}
-  @media (max-height:500px){.phone #card,.phone #mepBox{right:auto;width:46vw;max-height:calc(100dvh - 140px)} .phone #sheetTab{right:auto;left:calc(46vw - 92px)} .phone #mepX,.phone #card button[aria-label=Close]{right:auto;left:calc(46vw - 38px)} .phone #touch{grid-auto-flow:column}}
+  /* Phone. Floors on top, tabs at the bottom, and one panel that swipes between a line, half and most of the screen. */
+  .phone{--safe:env(safe-area-inset-bottom,0px);-webkit-user-select:none;user-select:none}
+  .phone button:hover{border-color:var(--line)}
+  .phone #hud{top:calc(8px + env(safe-area-inset-top,0px));left:8px;right:8px;width:auto;padding:4px;border-radius:14px;box-sizing:border-box}
+  .phone #hud>*{display:none!important} .phone #hud>.strip{display:flex!important}
+  .phone #hint,.phone #walkHint,.phone #pad,.phone.nav #touch,.phone #zoomBtn{display:none!important}
+  .phone #floorBtns{display:flex;flex:1;flex-wrap:nowrap;margin:0;gap:2px} .phone #floorBtns button{flex:1;min-height:38px;padding:0;border:0;border-radius:10px;background:none;font-size:15px;white-space:nowrap} .phone #floorBtns button:first-child{flex:1.6;font-size:13px} .phone #floorBtns button.on{background:var(--ink);color:#fff}
+  .phone #dock{display:block;position:fixed;left:0;right:0;bottom:0;z-index:12;background:rgba(255,255,255,.985);border-top:1px solid var(--line);padding:4px 6px calc(4px + var(--safe))}
+  .phone #modeBtns{display:flex;flex-wrap:nowrap;gap:2px;margin:0} .phone #modeBtns button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:50px;padding:0;border:0;border-radius:10px;background:none;font:500 11px/1 inherit;font-family:inherit;color:var(--soft)} .phone #modeBtns button[hidden]{display:none}
+  .phone #modeBtns button.on{background:#eef0f1;color:var(--ink);font-weight:650} .phone .ic{display:block;width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round} .phone #modeBtns em{display:none}
+  .phone.measuring #dock #measureBar{display:flex;gap:8px;margin-bottom:4px} .phone #measureBar .btns{flex:3;flex-wrap:nowrap;gap:0;margin:0!important;background:#eef0f1;border-radius:10px;padding:3px} .phone #measureBar .btns+.btns{flex:2.1} .phone #measureBar button{flex:1;min-height:36px;padding:0 2px;border:0;border-radius:8px;background:none;white-space:nowrap} .phone #measureBar button.on{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.18)}
+  .phone #card,.phone #mepBox,.phone #viewSheet{top:auto;left:0;right:0;width:auto;bottom:var(--dock,60px);max-height:var(--sheet,40vh);overflow:auto;overscroll-behavior:contain;z-index:11;box-sizing:border-box;padding:18px 16px 14px;border-radius:16px 16px 0 0;background:rgba(255,255,255,.985);box-shadow:0 -3px 16px rgba(0,0,0,.14);transition:max-height .22s}
+  .phone.dragging #card,.phone.dragging #mepBox,.phone.dragging #viewSheet{transition:none} .phone.peek #card,.phone.peek #mepBox,.phone.peek #viewSheet{overflow:hidden}
+  .phone.more #viewSheet{display:block} .phone.more #card,.phone.more #mepBox{display:none!important}
+  .phone.mep:not(.more) #mepBox{display:flex;flex-direction:column} .phone #mepBox>*{flex:none} .phone #mepKey{order:3} .phone #mepBox small{order:4}
+  .phone #card h2,.phone #mepBox h2,.phone #viewSheet h2{position:sticky;top:-18px;z-index:2;margin:-18px -16px 6px;padding:20px 60px 9px 16px;background:#fff;font:600 18px/1.25 Georgia,serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .phone.sheet #grab{display:block;position:fixed;left:0;right:56px;bottom:var(--tab,0);height:52px;min-height:0;border:0;background:none;z-index:13;padding:0;touch-action:none} #grab::before{content:"";position:absolute;top:7px;left:calc(50vw - 19px);width:38px;height:4px;border-radius:2px;background:#c9c5bc}
+  .phone #mepX,.phone #card button[aria-label=Close],.phone #viewX{position:fixed;right:10px;top:auto;bottom:calc(var(--tab,0px) + 5px);z-index:14;width:38px;min-height:38px;padding:0;border:0;border-radius:50%;background:#eef0f1;font-size:15px}
+  .phone #card p{font-size:15px} .phone #card table{font-size:15px} .phone #card small,.phone #mepBox small{font-size:12px} .phone #hereBtn{width:100%;min-height:44px;margin-top:10px;font-weight:600;font-size:15px;background:var(--ink);color:#fff} .phone #setLen button{min-width:64px}
+  .phone #viewSheet h3{font-size:12.5px;font-weight:600;color:var(--soft);margin:12px 0 6px} .phone #viewSheet h3:first-of-type{margin-top:0} .phone #viewSheet .btns{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0} .phone #viewSheet .btns button{min-height:42px;padding:0 4px;font-size:14px} .phone #viewSheet #legend{border:0;margin:8px 0 0} .phone #legend.plain{display:none}
+  .phone #mepBox>.btns{display:flex;gap:0;margin:0 0 4px;background:#eef0f1;border-radius:10px;padding:3px} .phone #mepBox>.btns button{flex:1;min-height:38px;border:0;border-radius:8px;background:none;font-size:14px} .phone #mepBox>.btns button.on{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.18)} .phone #mepBox>.btns.lv{display:none}
+  .phone .tally{font-size:14px} .phone #mepBox h3{font-size:13.5px;margin:14px 0 4px} .phone .find>button{min-height:48px;padding:10px 0;font-size:15px} .phone .find p,.phone .find .fix{font-size:15px} .phone .find em{font-size:13px} .phone .fix span{font-size:13px} .phone .find svg{max-height:150px;order:3} .phone .find.on>div{display:flex;flex-direction:column} .phone .find .fix{order:2}
+  .phone #mepBox.one>.btns,.phone #mepBox.one h3,.phone #mepBox.one .tally,.phone #mepBox.one #mepKey,.phone #mepBox.one small,.phone #mepBox.one .hit,.phone #mepBox.one .find:not(.on),.phone #mepBox.one #mepBody h3{display:none}
+  .phone #mepBox.one .stepper{display:flex;gap:8px;align-items:center;margin-bottom:4px} .stepper button{min-height:40px;min-width:46px;font-size:14px} .stepper button:last-child{min-width:96px;background:var(--ink);color:#fff} .stepper span{flex:1;text-align:center;font-size:13.5px;color:var(--soft)} .phone .one .find{border:0} .phone .one .find>button{font-weight:600;pointer-events:none}
+  .phone #touch{display:grid;gap:8px;position:fixed;right:10px;bottom:calc(var(--dock,60px) + var(--tall,0px) + 12px);z-index:9} .phone.tall #touch,.phone.more #touch{display:none} #touch button{width:44px;height:44px;padding:0;font-size:20px;line-height:1;background:rgba(255,255,255,.95);box-shadow:0 1px 6px rgba(0,0,0,.2);border:0;border-radius:50%}
+  .phone.nav #dock{left:auto;right:12px;bottom:calc(16px + var(--safe));border:0;border-radius:26px;padding:0;box-shadow:0 2px 10px rgba(0,0,0,.25)} .phone.nav #modeBtns button:not(#walkBtn){display:none} .phone.nav #walkBtn{flex-direction:row;min-height:50px;padding:0 20px;font-size:15px;color:var(--ink)} .phone.nav #walkBtn .ic{width:18px;height:18px}
+  .phone.walking #stick{display:block;position:fixed;left:18px;bottom:calc(18px + var(--safe));width:124px;height:124px;border-radius:50%;background:rgba(255,255,255,.34);border:2px solid rgba(255,255,255,.8);box-shadow:0 1px 10px rgba(0,0,0,.2);z-index:11;touch-action:none} #stick i{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border-radius:50%;background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.35)}
+  .phone #caption{font-size:19px;bottom:auto;top:calc(66px + env(safe-area-inset-top,0px))} .phone .lbl{font-size:10px;padding:2px 4px} .phone .lbl b{font-size:11px} .phone .dim{font-size:14px;padding:4px 7px} .phone .dim.wall{font-size:12px} .phone.measuring .lbl{visibility:hidden!important} .phone .flag{height:30px;min-width:30px;border-radius:15px;line-height:26px;font-size:13px}
+  .phone #toast{display:block;position:fixed;left:50%;top:calc(68px + env(safe-area-inset-top,0px));transform:translateX(-50%);max-width:86vw;width:max-content;background:rgba(34,40,45,.9);color:#fff;font-size:14px;line-height:1.35;text-align:center;padding:9px 14px;border-radius:18px;z-index:9;opacity:0;transition:opacity .3s;pointer-events:none}
+  /* Phone on its side: the panel sits on the left, the tabs on the right */
+  @media (max-height:500px){
+    .phone #hud{right:auto;width:330px} .phone:not(.nav) #dock{left:auto;top:0;width:66px;padding:6px 4px;border:0;border-left:1px solid var(--line);display:flex;align-items:center} .phone:not(.nav) #modeBtns{flex-direction:column;width:100%} .phone:not(.nav) #modeBtns button{flex:none;min-height:54px;width:100%}
+    .phone.measuring #dock #measureBar{position:fixed;left:346px;right:78px;top:8px;background:#fff;border-radius:12px;padding:3px;max-width:380px} .phone #card,.phone #mepBox,.phone #viewSheet{left:8px;right:auto;width:330px;bottom:0;border-radius:14px 14px 0 0} .phone.sheet #grab{left:8px;right:auto;width:270px} #grab::before{left:146px} .phone #mepX,.phone #card button[aria-label=Close],.phone #viewX{right:auto;left:292px} .phone #touch{right:78px;bottom:12px} .phone.tall #touch{display:grid}
+  }
   #spot{position:fixed;width:26px;height:26px;margin:-13px 0 0 -13px;border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 1px rgba(0,0,0,.4);z-index:6;pointer-events:none;opacity:0;transition:opacity .4s}
 </style>
 <script type="importmap">
@@ -95,16 +112,16 @@
   <div class="btns strip"><div class="btns" id="floorBtns">
     <button data-f="0" class="on">Whole hotel</button>
     <button data-f="1">1</button><button data-f="2">2</button><button data-f="3">3</button><button data-f="4">4</button><button data-f="5">5</button>
-  </div><button id="moreBtn" aria-expanded="false">More</button></div>
+  </div></div>
   <div class="btns" id="styleBtns"><button data-s="0" class="on">Modern</button><button data-s="1">Midnight</button><button data-s="2">Resort</button></div>
-  <div class="btns" id="modeBtns"><button id="walkBtn">Walk</button><button id="tourBtn">Tour (45 s)</button><button id="measureBtn">Measure</button><button id="mepBtn" hidden>Clash check</button></div>
-  <div id="measureBar"><div class="btns"><button data-q="item" class="on">Pick an item</button><button data-q="points">Point to point</button><button id="wallsBtn">All walls</button></div><div class="btns" role="group" aria-label="Measure from"><button data-face="drywall" class="on">Drywall</button><button data-face="stud">Studs</button></div></div>
-  <div class="btns">
+  <div class="btns" id="modeBtns"><button id="walkBtn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="13" cy="4.5" r="1.8"/><path d="M12.5 8.5l-1.5 6 3 2.5 1 4.5M11 14.5l-1.5 3L7 21M12.5 8.5L9 10l-1 3.5M12.5 8.5l2.5 3 3 .8"/></svg><span>Walk</span></button><button id="tourBtn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l5.5 3.5-5.5 3.5z"/></svg><span>Tour<em> (45 s)</em></span></button><button id="measureBtn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16.5L16.5 3 21 7.5 7.5 21z"/><path d="M7 12.5l2 2M10 9.5l2.5 2.5M13 6.5l2 2"/></svg><span>Measure</span></button><button id="mepBtn" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l9 16H3z"/><path d="M12 10v4.5M12 17.3v.1"/></svg><span>Clash<em> check</em></span></button><button id="moreBtn" aria-expanded="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>View</span></button></div>
+  <div id="measureBar"><div class="btns"><button data-q="item" data-short="Item" class="on">Pick an item</button><button data-q="points" data-short="Points">Point to point</button><button id="wallsBtn" data-short="Walls">All walls</button></div><div class="btns" role="group" aria-label="Measure from"><button data-face="drywall" class="on">Drywall</button><button data-face="stud">Studs</button></div></div>
+  <div class="btns" id="showBtns">
     <button data-m="day" class="on">Day</button><button data-m="evening">Evening</button>
     <button id="roofBtn">Roof</button><button id="lblBtn" class="on">Labels</button>
     <button id="codeBtn">Room types</button>
   </div>
-  <div class="btns">
+  <div class="btns" id="jumpBtns">
     <button data-v="inside">Inside the lounge</button><button data-v="lobby">Lobby</button>
     <button data-v="tru">Tru room</button><button data-v="home2">Home2 room</button>
     <button data-v="front">Front</button><button data-v="pool">Pool</button><button data-v="top">Top</button>
@@ -112,9 +129,10 @@
   <div id="legend"></div>
 </div>
 <div id="card" class="panel"><button aria-label="Close">✕</button><h2></h2><p></p><button id="zoomBtn">Look inside</button> <button id="hereBtn">Walk here</button></div>
-<div id="mepBox" class="panel"><button id="mepX" aria-label="Close">✕</button><h2>Pipes, ducts and power</h2><div class="btns"><button data-plan="drawn">As drawn</button><button data-plan="fixed">Proposed fix</button></div><div class="btns"><button data-mep="2">Floor 2</button><button data-mep="1">First floor</button></div><div id="mepKey"><span><i style="background:#8264c0"></i>Air</span><span><i style="background:#2b7de0"></i>Cold</span><span><i style="background:#e8743b"></i>Hot</span><span><i style="background:#f2b48c"></i>Hot return</span><span><i style="background:#2e8b57"></i>Drain</span><span><i style="background:#c2378f"></i>Power</span><span><i style="background:#54463c"></i>Steel</span></div><div id="mepBody"></div><small>Routes and sizes are from the 06-26-26 set. The sheets give no heights, so each line is stacked as high as it can go. Not cleared, because no route or size is drawn: sprinkler pipe, electrical conduit, hot water return size. Also not checked: small room ducts, first floor drains, floors 3 to 5.</small></div>
-<div id="dock"></div><button id="sheetTab"></button>
-<div id="touch"><button data-t="in" aria-label="Zoom in">+</button><button data-t="out" aria-label="Zoom out">−</button><button data-t="left" aria-label="Turn left">↺</button><button data-t="right" aria-label="Turn right">↻</button><button data-t="home" aria-label="Start view">⌂</button></div><div id="spot"></div>
+<div id="mepBox" class="panel"><button id="mepX" aria-label="Close">✕</button><h2>Pipes, ducts and power</h2><div class="btns"><button data-plan="drawn">As drawn</button><button data-plan="fixed">Proposed fix</button></div><div class="btns lv"><button data-mep="2">Floor 2</button><button data-mep="1">First floor</button></div><div id="mepKey"><span><i style="background:#8264c0"></i>Air</span><span><i style="background:#2b7de0"></i>Cold</span><span><i style="background:#e8743b"></i>Hot</span><span><i style="background:#f2b48c"></i>Hot return</span><span><i style="background:#2e8b57"></i>Drain</span><span><i style="background:#c2378f"></i>Power</span><span><i style="background:#54463c"></i>Steel</span></div><div id="mepBody"></div><small>Routes and sizes are from the 06-26-26 set. The sheets give no heights, so each line is stacked as high as it can go. Not cleared, because no route or size is drawn: sprinkler pipe, electrical conduit, hot water return size. Also not checked: small room ducts, first floor drains, floors 3 to 5.</small></div>
+<div id="dock"></div><button id="grab" aria-label="Resize panel"></button>
+<div id="viewSheet" class="panel"><button id="viewX" aria-label="Close">✕</button><h2>View</h2></div>
+<div id="touch"><button data-t="right" aria-label="Turn">↻</button><button data-t="home" aria-label="See everything">⤢</button></div><div id="stick" role="application" aria-label="Walk stick"><i></i></div><div id="toast" role="status"></div><div id="load"><i></i>Building the hotel</div><div id="spot"></div>
 <canvas id="ghost"></canvas><div id="veil"></div><div id="styleName"></div><div id="caption"></div>
 <div id="pad"><button data-k="tl">◀</button><button data-k="f">▲</button><button data-k="b">▼</button><button data-k="tr">▶</button></div>
 <div id="walkHint" class="panel">Arrow keys or WASD to walk · click, then move the mouse to look · Shift to hurry · Esc to leave</div>
@@ -299,8 +317,9 @@ function clad(f, axis, c, a, b) {
 }
 
 /* ===================================================================== */
+const small = matchMedia('(max-width:760px), (pointer:coarse) and (max-height:500px)'), lite = small.matches;      // phones get smaller shadows and fewer passes
 const renderer = new THREE.WebGLRenderer({ antialias:true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setPixelRatio(Math.min(devicePixelRatio, lite ? 1.75 : 2));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.shadowMap.autoUpdate = false;
@@ -318,7 +337,7 @@ const CX = 92, CZ = 76;
 const hemi = new THREE.HemisphereLight(0xffffff, 0xc9c5bc, 2.0); scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xfffaf0, 2.1);
 sun.position.set(CX-110, 190, CZ+130); sun.target.position.set(CX, 10, CZ);
-sun.castShadow = true; sun.shadow.mapSize.set(4096,4096);
+sun.castShadow = true; sun.shadow.mapSize.setScalar(lite ? 2048 : 4096);
 Object.assign(sun.shadow.camera, { left:-150, right:150, top:150, bottom:-150, near:20, far:460 });
 sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.12;
 scene.add(sun, sun.target);
@@ -869,7 +888,7 @@ const roof = newGroup(), signMats = [];
 const site = newGroup(), siteSolids0 = [];
 {
   const g0=-.35, P=[33,103.4,.5,50.4], dk=-2.75;          // pool terrace sits 2'-9" below the lobby
-  poly(site,[[-110,-90],[300,-90],[300,300],[-110,300]],[P],g0-3.2,g0,'grass');
+  poly(site,lite ? [[-260,-160],[620,-160],[620,420],[-260,420]] : [[-110,-90],[300,-90],[300,300],[-110,300]],[P],g0-3.2,g0,'grass');
   box(site,P[0],P[1],P[2],10.2,dk-1,dk,'deck'); box(site,P[0],P[1],43.8,P[3],dk-1,dk,'deck'); box(site,P[0],72.9,10.2,43.8,dk-1,dk,'deck'); box(site,90.8,P[1],10.2,43.8,dk-1,dk,'deck');
   box(site,72.9,90.8,10.2,43.8,dk-5,dk-4.5,'pooltile'); box(site,72.9,90.8,10.2,43.8,dk-4.5,dk-.35,'water');
   for (const [a,b,c,e] of [[72.1,72.9,9.4,44.6],[90.8,91.6,9.4,44.6],[72.9,90.8,9.4,10.2],[72.9,90.8,43.8,44.6]]) box(site,a,b,c,e,dk,dk+.12,'frame');
@@ -1428,7 +1447,7 @@ for (let f=1;f<=5;f++) {
 /* Lights */
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(),.04).texture;
-sky.castShadow = true; sky.shadow.mapSize.set(2048,2048); sky.target = sun.target;
+sky.castShadow = true; sky.shadow.mapSize.setScalar(lite ? 1024 : 2048); sky.target = sun.target;
 for (const [l,b] of [[sun,.05],[sky,.16]]) { Object.assign(l.shadow.camera,{ left:-160,right:160,top:160,bottom:-160,near:10,far:560 }); l.shadow.bias=-.0005; l.shadow.normalBias=b; }
 scene.add(sky);
 const SUN0 = new THREE.Vector3(-.62,.62,.72).normalize(), SKY0 = new THREE.Vector3(-.3,1,.32).normalize();
@@ -1492,7 +1511,7 @@ function setStyle(i) {
 }
 
 /* Averaging while the camera rests */
-const N = +(new URLSearchParams(location.search).get('samples') ?? 64);
+const N = +(new URLSearchParams(location.search).get('samples') ?? (lite ? 20 : 64));
 const rtOpt = { type:THREE.HalfFloatType, samples:4 }, one = new THREE.WebGLRenderTarget(4,4,rtOpt), acc = new THREE.WebGLRenderTarget(4,4,{ type:THREE.HalfFloatType, depthBuffer:false });
 const quadCam = new THREE.OrthographicCamera(-1,1,1,-1,0,1), quad = new THREE.Mesh(new THREE.PlaneGeometry(2,2)), quadScene = new THREE.Scene(); quad.frustumCulled=false; quadScene.add(quad);
 const vs='varying vec2 v; void main(){ v=uv; gl_Position=vec4(position.xy,0.,1.); }';
@@ -1544,7 +1563,8 @@ const VIEW = {
   lobby: { p:[88,58,163], t:[88,0,111], f:1 }, tru:{ p:[67,35,132], t:[66,0,117.5], f:3 }, home2:{ p:[114,42,137], t:[113.5,0,119], f:3 },
 };
 function fly(v, secs=1.1) {
-  const k = innerWidth/innerHeight < 1 && v.p[1] > 10 ? (v===VIEW.floor || v===VIEW.home) && phone ? 2.55 : 1.9 : 1, t = new THREE.Vector3(...v.t), p = new THREE.Vector3(...v.p).sub(t).multiplyScalar(k).add(t);
+  if (phone && (v===VIEW.floor || v===VIEW.home)) v=fitted(v);
+  const k = innerWidth/innerHeight < 1 && v.p[1] > 10 && !v.fit ? 1.9 : 1, t = new THREE.Vector3(...v.t), p = new THREE.Vector3(...v.p).sub(t).multiplyScalar(k).add(t);
   if (!secs || matchMedia('(prefers-reduced-motion: reduce)').matches) { camera.position.copy(p); controls.target.copy(t); controls.update(); flight=null; dirty=true; return; }
   flight = { p0:camera.position.clone(), t0:controls.target.clone(), p1:p, t1:t, s:performance.now(), d:secs*1000 };
 }
@@ -1912,15 +1932,17 @@ function mepList(hit='') {
   const bad=found.filter(q=>q.fits<0), near=found.filter(q=>q.fits>=0), row=q => {
     const e=explain(q), on=q.n===openAt, [act,cost,who]=on ? remedy(q) : [];
     return `<div class="find${q.fits<0?'':' near'}${on?' on':''}"><button data-n="${q.n}" aria-expanded="${on}"><i>${q.n}</i><span>${e.t}</span><b>${q.kind==='panel' ? 'code' : q.fits<0 ? inches(-q.fits)+' over' : inches(q.fits)+' spare'}</b></button>${on ? `<div><em>${e.w}</em>${cutaway(q)}<p>${q.kind==='panel' ? '' : `Needs <b>${inches(q.need)}</b>, has <b>${inches(q.space)}</b>. `}${e.d}</p>${plan==='drawn' ? `<p class="fix"><b>Lowest-cost fix</b>${act}<span>Cost: ${cost}</span><span>Decides: ${who}</span></p>` : ''}</div>` : ''}</div>`; };
-  $('#mepBody').innerHTML=`<div class="tally">${found.seen} places where lines meet were checked. <b>${found.seen-found.bad} fit</b>${found.bad ? `, ${found.bad} don't. Those are grouped below` : ''}.</div>`+(hit ? `<div class="hit">${hit}</div>` : '')+(plan==='fixed' ? '<div class="hit"><b>Every checked line fits</b>Same check, run on the rearranged lines. For the architect and engineers to review, not a stamped design.</div>' : '')
+  $('#mepBox').classList.toggle('one',!!openAt && !hit); $('#mepBox h2').textContent = phone && openAt && !hit ? `Clash ${openAt} of ${found.length}` : 'Pipes, ducts and power';
+  $('#mepBody').innerHTML=(openAt ? `<div class="stepper"><button data-n="${openAt}">All</button><button data-go="${openAt-1}" aria-label="Back" ${openAt<2 ? 'disabled' : ''}>←</button><span></span><button data-go="${openAt%found.length+1}">Next →</button></div>` : '')+`<div class="tally">${found.seen} places where lines meet were checked. <b>${found.seen-found.bad} fit</b>${found.bad ? `, ${found.bad} don't. Those are grouped below` : ''}.</div>`+(hit ? `<div class="hit">${hit}</div>` : '')+(plan==='fixed' ? '<div class="hit"><b>Every checked line fits</b>Same check, run on the rearranged lines. For the architect and engineers to review, not a stamped design.</div>' : '')
     +(bad.length ? `<h3>Doesn't fit as drawn (${bad.length})</h3>${bad.map(row).join('')}` : '')+(near.length ? `<h3>Fits with under 1" to spare (${near.length})</h3>${near.map(row).join('')}` : '');
+  $$('#mepBody [data-go]').forEach(b => b.onclick=()=>openFind(+b.dataset.go));
   $$('#mepBody [data-n]').forEach(b => b.onclick=()=>openFind(+b.dataset.n===openAt ? 0 : +b.dataset.n));
   $$('[data-mep]').forEach(b => b.classList.toggle('on',+b.dataset.mep===cur)); $$('[data-plan]').forEach(b => b.classList.toggle('on',b.dataset.plan===plan));
 }
 function setPlan(p) { if (p===plan) return; for (const f in mep) mep[f].visible=false; plan=p; openAt=0; drawMep(); mepShow(); dirty=true; renderer.shadowMap.needsUpdate=true; }
 function openFind(n) {
   openAt=n; unfold(); const q=found.find(k=>k.n===n); if (!q) return mepList();
-  if (cur!==q.f) { cur=q.f; shell=false; show(); } mepList(); $('#mepBody .on')?.scrollIntoView({ block:'nearest' });
+  if (cur!==q.f) { cur=q.f; shell=false; show(); } mepList(); if (phone) $('#mepBox').scrollTop=0; else $('#mepBody .on')?.scrollIntoView({ block:'nearest' });
   const x=(q.x0+q.x1)/2, z=(q.z0+q.z1)/2, s=Math.max(9,Math.max(q.x1-q.x0,q.z1-q.z0)), y=q.f===2 ? 9 : 12, off=innerWidth>900 ? s*.17 : 0; fly({ p:[x+off+s*.12,y+s*.85+5,z+s*.75+5], t:[x+off,y-1,z] });
 }
 function mepShow() {                                       // runs after every floor change
@@ -1953,12 +1975,13 @@ renderer.domElement.addEventListener('pointerdown', e => { down=[e.clientX,e.cli
 renderer.domElement.addEventListener('pointerup', e => {
   if (nav!=='orbit' || !down || Math.hypot(e.clientX-down[0],e.clientY-down[1])>(e.pointerType==="touch" ? 10 : 5)) return;
   if (mepOn) return mepClick(e);
-  if (measuring) return measureClick(surface(e));
+  if (measuring) { const p=surface(e); return closer(p) ? undefined : measureClick(p); }
   if (shell) return;
   if (!cur && roofOn) return;
   const f = cur || 5; ray.setFromCamera(new THREE.Vector2(e.clientX/innerWidth*2-1, 1-e.clientY/innerHeight*2), camera);
   const p = ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0), cur ? 0 : -LEVEL[f]), new THREE.Vector3());
   pick(p ? roomList.find(r => r.f===f && r.rects.some(([a,b,c,d2]) => p.x>=a&&p.x<=c&&p.z>=b&&p.z<=d2)) ?? null : null);
+  if (phone && picked) { snapTo('half'); $('#zoomBtn').click(); }
 });
 
 /* =====================================================================
@@ -2021,7 +2044,7 @@ function caption(t) { const el=$('#caption'); if (el.textContent!==t) el.textCon
 function setNav(m) {
   if (m!=='orbit' && measuring) setMeasure(false);
   nav=m; if (m!=='orbit') setMep(false); const on=m!=='orbit'; document.body.classList.toggle('nav',on); document.body.classList.toggle('walking',m==='walk'); controls.enabled=!on; flight=null; keys.clear();
-  camera.fov=on?62:38; camera.near=on?.25:.6; camera.updateProjectionMatrix(); $('#walkBtn').textContent = on ? 'Leave' : 'Walk'; $('#tourBtn').style.display = on ? 'none' : '';
+  camera.fov=on ? (phone && innerHeight>innerWidth ? 76 : 62) : 38; camera.near=on?.25:.6; camera.updateProjectionMatrix(); $('#walkBtn span').textContent = on ? 'Leave' : 'Walk'; $('#tourBtn').style.display = on ? 'none' : '';
   if (!on) { caption(''); $('#veil').style.opacity=0; if (document.pointerLockElement) document.exitPointerLock(); }
 }
 function goFloor(f) { cur=f; shell=true; show(); }
@@ -2042,11 +2065,11 @@ addEventListener('keydown', e => {
 addEventListener('keyup', e => keys.delete(KEY[e.code])); addEventListener('blur', () => keys.clear());
 $$('#pad button').forEach(b => { b.onpointerdown=e=>{ keys.add(b.dataset.k); e.preventDefault(); }; b.onpointerup=b.onpointerleave=b.onpointercancel=()=>keys.delete(b.dataset.k); });
 let looking=null;
-renderer.domElement.addEventListener('pointerdown', e => { if (nav!=='walk') return; looking=[e.clientX,e.clientY]; if (e.pointerType==='mouse') { try { renderer.domElement.requestPointerLock?.()?.catch?.(()=>{}); } catch {} } });
-addEventListener('pointerup', () => looking=null);
+renderer.domElement.addEventListener('pointerdown', e => { if (nav!=='walk') return; looking=[e.clientX,e.clientY,e.pointerId]; if (e.pointerType==='mouse') { try { renderer.domElement.requestPointerLock?.()?.catch?.(()=>{}); } catch {} } });
+for (const k of ['pointerup','pointercancel']) addEventListener(k, e => { if (looking?.[2]===e.pointerId) looking=null; });
 addEventListener('pointermove', e => {
-  if (nav!=='walk') return; const lock=document.pointerLockElement===renderer.domElement; if (!lock && !looking) return;
-  const dx=lock?e.movementX:e.clientX-looking[0], dy=lock?e.movementY:e.clientY-looking[1]; if (!lock) looking=[e.clientX,e.clientY];
+  if (nav!=='walk') return; const lock=document.pointerLockElement===renderer.domElement; if (!lock && looking?.[2]!==e.pointerId) return;
+  const dx=lock?e.movementX:e.clientX-looking[0], dy=lock?e.movementY:e.clientY-looking[1]; if (!lock) looking=[e.clientX,e.clientY,e.pointerId];
   const s=e.pointerType==='touch'?.005:.0025; me.yaw-=dx*s; me.pitch=Math.max(-1.2,Math.min(1.2,me.pitch-dy*s)); dirty=true;
 });
 function step(dx, dz) {                                  // slide along walls; never step up more than 14 inches
@@ -2059,9 +2082,9 @@ function settle(dt) {
   if (onStair && cur<5 && me.h>up*.7) { me.h-=up; goFloor(cur+1); } else if (onStair && cur>1 && me.h<-dn*.45) { me.h+=dn; goFloor(cur-1); }
 }
 function walkFrame(dt) {
-  const v=(keys.has('run')?10:5)*dt; let f=0,s=0; if (keys.has('f')) f++; if (keys.has('b')) f--; if (keys.has('r')) s++; if (keys.has('l')) s--;
+  const v=(keys.has('run')?10:5)*dt; let f=0,s=0; if (keys.has('f')) f++; if (keys.has('b')) f--; if (keys.has('r')) s++; if (keys.has('l')) s--; if (stick) { s+=stick[0]; f-=stick[1]; }
   if (keys.has('tl')) { me.yaw+=1.7*dt; dirty=true; } if (keys.has('tr')) { me.yaw-=1.7*dt; dirty=true; }
-  if (f||s) { const k=v/Math.hypot(f,s), sn=Math.sin(me.yaw), cs=Math.cos(me.yaw), n=Math.ceil(v/.3); for (let i=0;i<n;i++) step((-sn*f+cs*s)*k/n,(-cs*f-sn*s)*k/n); dirty=true; }
+  if (f||s) { const k=v*Math.min(1,Math.hypot(f,s))/Math.hypot(f,s), sn=Math.sin(me.yaw), cs=Math.cos(me.yaw), n=Math.ceil(v/.3); for (let i=0;i<n;i++) step((-sn*f+cs*s)*k/n,(-cs*f-sn*s)*k/n); dirty=true; }
   stroll(dt); settle(dt); place();
   const byLift = me.x>109.5 && me.x<117 && me.z>83 && me.z<102;
   caption(byLift ? (phone ? 'Lift · pick a floor above' : 'Lift · press 1 to 5') : STAIR_BOX.some(q=>inRect(me.x,me.z,q)) ? 'Stairs' : nameAt(cur,me.x,me.z));
@@ -2124,40 +2147,66 @@ function navFrame(now, dt) {
    PHONE. One finger slides the plan, two fingers zoom and turn it. Panels
    fold to one line, and the picture moves up so a panel never covers it.
    ===================================================================== */
-const small = matchMedia('(max-width:760px), (pointer:coarse) and (max-height:500px)'), dock=$('#dock'), homeOf=new Map([$('#modeBtns'),$('#measureBar')].map(e => [e,[e.parentNode,e.nextSibling]]));
-let phone=false, lift_=0;
+const dock=$('#dock'), hudOrder=[...$('#hud').children], SHEETS=['#viewSheet','#mepBox','#card'].map(s => $(s)), body=document.body.classList;
+let phone=false, lift_=0, snapAt='half';
+const side_ = () => innerHeight<=500, topBar = () => $('#hud').getBoundingClientRect().bottom;
 function phoneMode() {
-  phone=small.matches; document.body.classList.toggle('phone',phone);
-  if (phone) dock.append($('#measureBar'),$('#modeBtns')); else { const [p,n]=homeOf.get($('#measureBar')); p.insertBefore($('#measureBar'),n); p.insertBefore($('#modeBtns'),$('#measureBar')); }
-  $('#floorBtns button').textContent = phone ? 'Hotel' : 'Whole hotel'; $('[data-m].on')?.blur(); controls.touches.ONE = phone ? THREE.TOUCH.PAN : THREE.TOUCH.ROTATE; controls.maxDistance = phone ? 900 : 620; controls.touches.TWO = phone ? THREE.TOUCH.DOLLY_ROTATE : THREE.TOUCH.DOLLY_PAN; sheet();
+  phone=small.matches; body.toggle('phone',phone); body.remove('more'); const view=$('#viewSheet');
+  if (phone) {
+    dock.append($('#measureBar'),$('#modeBtns')); $$('#viewSheet h3').forEach(e => e.remove());
+    for (const [t,s] of [['Go to','#jumpBtns'],['Style','#styleBtns'],['Light and labels','#showBtns'],['','#legend']]) { if (t) { const e=document.createElement('h3'); e.textContent=t; view.append(e); } view.append($(s)); }
+  } else $('#hud').append(...hudOrder);
+  $$('[data-short]').forEach(b => { b.dataset.full??=b.textContent; b.textContent=phone ? b.dataset.short : b.dataset.full; });
+  $('#floorBtns button').textContent = phone ? 'Hotel' : 'Whole hotel'; controls.maxDistance = phone ? 900 : 620;
+  controls.touches.ONE = phone ? THREE.TOUCH.PAN : THREE.TOUCH.ROTATE; controls.touches.TWO = phone ? THREE.TOUCH.DOLLY_ROTATE : THREE.TOUCH.DOLLY_PAN; sheet();
 }
-function sheet() {                                         // which panel is open, and how much of the picture it hides
-  const box=['#mepBox','#card'].map(s => $(s)).find(e => getComputedStyle(e).display!=='none'); document.body.classList.toggle('sheet',phone && !!box);
-  const bar=phone ? dock.offsetHeight+16 : 0; document.documentElement.style.setProperty('--dock',bar+'px');
-  const tab=$('#sheetTab'), folded=document.body.classList.contains('fold'); tab.textContent=folded ? 'Open' : 'Fold'; tab.setAttribute('aria-expanded',!folded);
-  const tall=phone && box ? box.offsetHeight : 0; document.documentElement.style.setProperty('--tab',bar+tall-38+'px');
-  const up=phone && nav==='orbit' && innerHeight>500 ? Math.round((tall+bar-60)/2) : 0; if (up!==lift_) { lift_=up; slideView(); }
+const SNAP = { peek:() => 54, half:() => side_() ? innerHeight-64 : Math.round(innerHeight*.38), tall:() => innerHeight-(side_() ? 64 : 150) };
+function snapTo(s) { snapAt=s; body.toggle('peek',s==='peek'); body.toggle('tall',s==='tall' && !side_()); document.documentElement.style.setProperty('--sheet',SNAP[s]()+'px'); if (phone) sheet(); }
+/* Where the open panel ends, so the buttons and the picture can sit clear of it */
+function sheet() {
+  const box=SHEETS.find(e => getComputedStyle(e).display!=='none'), css=document.documentElement.style; body.toggle('sheet',phone && !!box); if (!phone) { if (lift_) { lift_=0; slideView(); } return; }
+  const bar=side_() || nav!=='orbit' ? 0 : dock.offsetHeight, tall=box ? Math.min(box.scrollHeight,parseFloat(css.getPropertyValue('--sheet')) || SNAP.half()) : 0;
+  css.setProperty('--dock',bar+'px'); css.setProperty('--tall',tall+'px'); css.setProperty('--tab',bar+tall-52+'px'); $('#grab').setAttribute('aria-expanded',snapAt!=='peek');
+  const hidden=snapAt==='tall' ? SNAP.half() : tall, up=nav==='orbit' && !side_() ? Math.round((hidden+bar-topBar())/2) : 0; if (up!==lift_) { lift_=up; slideView(); }
 }
-function thin() {                                          // on a small screen a label that would cover another waits for a closer look
-  const used=[], v=new THREE.Vector3(); for (const l of labels) { if (!l.visible) continue; let on=true; if (phone) { l.getWorldPosition(v).project(camera); const x=(v.x+1)/2*innerWidth, y=(1-v.y)/2*innerHeight; on=!used.some(([a,b]) => Math.abs(a-x)<40 && Math.abs(b-y)<17); if (on) used.push([x,y]); } l.element.style.opacity=on ? 1 : 0; }
-}
-function slideView() { if (lift_) camera.setViewOffset(innerWidth,innerHeight,0,lift_,innerWidth,innerHeight); else camera.clearViewOffset(); dirty=true; }
 new MutationObserver(() => { if (phone) sheet(); }).observe(document.body,{ attributes:true, attributeFilter:['class'] });
-{ const w=new ResizeObserver(() => { if (phone) sheet(); }); for (const s of ['#card','#mepBox','#dock']) w.observe($(s)); }
-$('#sheetTab').onclick = () => document.body.classList.toggle('fold');
-const unfold = () => document.body.classList.remove('fold');
-$('#moreBtn').onclick = () => { const on=document.body.classList.toggle('more'); $('#moreBtn').textContent=on ? 'Close' : 'More'; $('#moreBtn').setAttribute('aria-expanded',on); };
-renderer.domElement.addEventListener('pointerdown', () => { if (document.body.classList.contains('more')) $('#moreBtn').click(); });
-$$('#hud [data-v],#floorBtns button').forEach(b => b.addEventListener('click',() => { if (document.body.classList.contains('more')) $('#moreBtn').click(); }));
-/* Buttons for anyone who would rather not pinch: hold to keep going */
+{ const w=new ResizeObserver(() => { if (phone) sheet(); }); for (const e of [...SHEETS,dock]) w.observe(e); }
+{ // swipe the top of the panel
+  const g=$('#grab'); let from=null;
+  g.onpointerdown=e => { from=[e.clientY,parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--tall')),0]; g.setPointerCapture(e.pointerId); body.add('dragging'); };
+  g.onpointermove=e => { if (!from) return; from[2]=from[0]-e.clientY; if (Math.abs(from[2])>4) { body.remove('peek'); document.documentElement.style.setProperty('--sheet',Math.max(54,Math.min(SNAP.tall(),from[1]+from[2]))+'px'); sheet(); } };
+  g.onpointerup=g.onpointercancel=() => { if (!from) return; const [,,d]=from, order=['peek','half','tall'], i=order.indexOf(snapAt); from=null; body.remove('dragging'); snapTo(Math.abs(d)<8 ? (snapAt==='peek' ? 'half' : 'peek') : order[Math.max(0,Math.min(2,i+(d>0 ? 1 : -1)*(Math.abs(d)>innerHeight*.35 ? 2 : 1)))]); };
+}
+const unfold = () => { if (snapAt==='peek') snapTo('half'); };
+let toastT=0; function toast(t, ms=2600) { if (!phone) return; const e=$('#toast'); e.textContent=t; e.style.opacity=1; clearTimeout(toastT); toastT=setTimeout(() => e.style.opacity=0,ms); }
+function more(on) { body.toggle('more',on); $('#moreBtn').classList.toggle('on',on); $('#moreBtn').setAttribute('aria-expanded',on); if (on) snapTo('half'); }
+$('#moreBtn').onclick = () => more(!body.contains('more')); $('#viewX').onclick = () => more(false);
+renderer.domElement.addEventListener('pointerdown', () => more(false));
+$$('#jumpBtns button,#floorBtns button,#walkBtn,#tourBtn,#measureBtn,#mepBtn').forEach(b => b.addEventListener('click',() => more(false)));
+/* Fill the clear part of the screen with the building. Floors turn so the long wing runs up the phone. */
+function fitted(v) {
+  const floor=v===VIEW.floor, B=floor ? [-2,0,-2,174,8,144] : [-6,0,-4,186,62,150], bar=side_() ? 0 : dock.offsetHeight, tall=SHEETS.some(e => getComputedStyle(e).display!=='none') ? Math.min(SNAP.half(),SNAP[snapAt]()) : 0;
+  const w=(side_() ? innerWidth-90 : innerWidth)/2-8, hh=(innerHeight-(side_() ? 70 : topBar()+bar+tall))/2-10, dir=floor ? (side_() ? new THREE.Vector3(0,1,.42) : new THREE.Vector3(-.42,1,0)) : new THREE.Vector3(-.62,.62,.9); dir.normalize();
+  const c=new THREE.PerspectiveCamera(38,innerWidth/innerHeight,1,3000), t=new THREE.Vector3((B[0]+B[3])/2,B[4]/3,(B[2]+B[5])/2), q=new THREE.Vector3(); let d=400;
+  for (let n=0;n<14;n++) {
+    c.position.copy(t).addScaledVector(dir,d); c.lookAt(t); c.updateMatrixWorld(); let X=[1e9,-1e9], Y=[1e9,-1e9];
+    for (let k=0;k<8;k++) { q.set(B[k&1?3:0],B[k&2?4:1],B[k&4?5:2]).project(c); const x=q.x*innerWidth/2, y=q.y*innerHeight/2; X=[Math.min(X[0],x),Math.max(X[1],x)]; Y=[Math.min(Y[0],y),Math.max(Y[1],y)]; }
+    const per=2*d*Math.tan(19*Math.PI/180)/innerHeight; t.addScaledVector(q.setFromMatrixColumn(c.matrixWorld,0),(X[0]+X[1])/2*per); q.setFromMatrixColumn(c.matrixWorld,1); q.y=0; if (q.lengthSq()>.01) t.addScaledVector(q.normalize(),(Y[0]+Y[1])/2*per*.8);
+    d*=Math.max((X[1]-X[0])/2/w,(Y[1]-Y[0])/2/hh);
+  }
+  return { ...v, p:t.clone().addScaledVector(dir,d).toArray(), t:t.toArray(), fit:true };
+}
 let nudge=null;
 $$('#touch button').forEach(b => { b.onpointerdown=e => { e.preventDefault(); stopIntro(); flight=null; if (b.dataset.t==='home') return fly(cur ? VIEW.floor : VIEW.home); nudge=b.dataset.t; dirty=true; }; b.onpointerup=b.onpointerleave=b.onpointercancel=() => nudge=null; b.oncontextmenu=e => e.preventDefault(); });
-function nudged(dt) {
-  if (!nudge) return; const o=camera.position.clone().sub(controls.target);
-  if (nudge==='in' || nudge==='out') o.setLength(Math.max(controls.minDistance,Math.min(controls.maxDistance,o.length()*Math.exp((nudge==='in'?-1.3:1.3)*dt)))); else o.applyAxisAngle(new THREE.Vector3(0,1,0),(nudge==='left'?-1.3:1.3)*dt);
-  camera.position.copy(controls.target).add(o); dirty=true;
+function nudged(dt) { if (!nudge) return; const o=camera.position.clone().sub(controls.target).applyAxisAngle(new THREE.Vector3(0,1,0),1.3*dt); camera.position.copy(controls.target).add(o); dirty=true; }
+/* From far away a fingertip covers a whole room, so the first tap moves in */
+function closer(p) {
+  if (!phone || !p || camera.position.distanceTo(controls.target)<130) return false;
+  fly({ p:[p.x-14,p.y+52,p.z+1], t:[p.x,p.y,p.z], fit:true },.8); toast(asking==='points' ? 'Now tap the two ends' : 'Now tap what you want to measure'); return true;
 }
-/* Tap the floor to walk there */
+/* Walking: a stick under the left thumb, drag anywhere else to look, or tap the floor to go there */
+let stick=null; { const s=$('#stick'), knob=s.firstElementChild; let id=null; const put=e => { const r=s.getBoundingClientRect(); let x=(e.clientX-r.left-r.width/2)/46, y=(e.clientY-r.top-r.height/2)/46; const L=Math.hypot(x,y); if (L>1) { x/=L; y/=L; } stick=L<.12 ? null : [x,y]; knob.style.transform=`translate(${x*36}px,${y*36}px)`; dirty=true; };
+  s.onpointerdown=e => { e.preventDefault(); id=e.pointerId; s.setPointerCapture(id); goal=null; put(e); }; s.onpointermove=e => { if (e.pointerId===id) put(e); }; s.onpointerup=s.onpointercancel=() => { id=null; stick=null; knob.style.transform=''; }; }
 let goal=null, press=null;
 renderer.domElement.addEventListener('pointerdown', e => { press=nav==='walk' && e.pointerType!=='mouse' ? [e.clientX,e.clientY,performance.now()] : null; goal=null; });
 renderer.domElement.addEventListener('pointerup', e => {
@@ -2166,13 +2215,17 @@ renderer.domElement.addEventListener('pointerup', e => {
   const s=$('#spot'); s.style.left=e.clientX+'px'; s.style.top=e.clientY+'px'; s.style.opacity=1; setTimeout(() => s.style.opacity=0,350);
 });
 function stroll(dt) {
-  if (!goal) return; const dx=goal.x-me.x, dz=goal.z-me.z, L=Math.hypot(dx,dz); if (L<.35 || keys.size) { goal=null; return; }
+  if (!goal) return; const dx=goal.x-me.x, dz=goal.z-me.z, L=Math.hypot(dx,dz); if (L<.35 || keys.size || stick) { goal=null; return; }
   const v=Math.min(L,6.5*dt), n=Math.ceil(v/.3), a=me.x, b=me.z; for (let i=0;i<n;i++) step(dx/L*v/n,dz/L*v/n);
   goal.still = Math.hypot(me.x-a,me.z-b)<v*.25 ? goal.still+dt : 0; if (goal.still>.35) goal=null; dirty=true;
 }
-small.addEventListener('change',() => { phoneMode(); resize(); });
+small.addEventListener('change',() => { phoneMode(); snapTo('half'); resize(); });
+function thin() {                                          // on a small screen a label that would cover another waits for a closer look
+  const used=[], v=new THREE.Vector3(); for (const l of labels) { if (!l.visible) continue; let on=true; if (phone) { l.getWorldPosition(v).project(camera); const x=(v.x+1)/2*innerWidth, y=(1-v.y)/2*innerHeight; const w=l.wide||=l.element.offsetWidth/2; if (!w) dirty=true; on=!used.some(([a,b,c]) => Math.abs(a-x)<w+c+2 && Math.abs(b-y)<17); if (on) used.push([x,y,w]); } l.element.style.opacity=on ? 1 : 0; }
+}
+function slideView() { if (lift_) camera.setViewOffset(innerWidth,innerHeight,0,lift_,innerWidth,innerHeight); else camera.clearViewOffset(); dirty=true; }
 
-function resize() { const W=innerWidth,H=innerHeight; renderer.setSize(W,H); const d=renderer.getDrawingBufferSize(new THREE.Vector2()); one.setSize(d.x,d.y); acc.setSize(d.x,d.y); labelRenderer.setSize(W,H); camera.aspect=W/H; if (phone) { sheet(); slideView(); } camera.updateProjectionMatrix(); dirty=true; }
+function resize() { const W=innerWidth,H=innerHeight; renderer.setSize(W,H); const d=renderer.getDrawingBufferSize(new THREE.Vector2()); one.setSize(d.x,d.y); acc.setSize(d.x,d.y); labelRenderer.setSize(W,H); camera.aspect=W/H; if (phone) { snapTo(snapAt); slideView(); } camera.updateProjectionMatrix(); dirty=true; }
 addEventListener('resize', resize); controls.addEventListener('change', () => dirty=true);
 let then=performance.now();
 function frame(now) {
@@ -2182,15 +2235,16 @@ function frame(now) {
   if (nav==='orbit') { nudged(dt); controls.update(); } else navFrame(now,dt);
   if (mood!==moodTo) { mood += Math.sign(moodTo-mood)*Math.min(.045,Math.abs(moodTo-mood)); light(mood); dirty=true; }
   if (dirty) {                                             // draws only when something moved, then refines once it stops
-    dirty=false; if (taken) baseLights(); taken=0; slow=0; limit=N; resting=now;
+    dirty=false; $('#load')?.remove(); if (taken) baseLights(); taken=0; slow=0; limit=N; resting=now;
     if (wallsOn) spreadLabels(); thin(); labelRenderer.domElement.style.visibility = shell && !measuring ? 'hidden' : ''; renderer.render(scene,camera); labelRenderer.render(scene,camera);
   } else if (now-resting>160) rest(now);
 }
 function setMood(m) { moodTo = m==='evening' ? 1 : 0; lampsFor(); $$('[data-m]').forEach(b => b.classList.toggle('on', b.dataset.m===m)); dirty=true; }
 $$('[data-s]').forEach(b => b.onclick = () => setStyle(+b.dataset.s));
 $$('[data-m]').forEach(b => b.onclick = () => setMood(b.dataset.m));
-phoneMode(); light(0); baseLights(); resize(); show(); fly(VIEW.home,0); requestAnimationFrame(frame);
+phoneMode(); snapTo('half'); light(0); baseLights(); resize(); show(); fly(VIEW.home,0); requestAnimationFrame(frame);
 let introT=0; function stopIntro() { clearTimeout(introT); }
+if (phone && !reviewing) setTimeout(() => toast('Slide to move, pinch to zoom, tap a room to go in',4500),900);
 /* Opening shot: the whole hotel from above, then inside the lounge. Any click or key stops it. */
 if (reviewing) setMep(true);
 else if (!phone && !/intro=0/.test(location.search)) {
